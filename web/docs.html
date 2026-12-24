@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation d'Algo</title>
+<meta name="description" content="Le langage algorithmique du lycée expliqué avec des exemples à exécuter en ligne.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="common.css">
+<style>
+  #toc { background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1; max-height: 100dvh; overflow: auto; }
+  #toc summary { padding: .75rem 1.25rem; font-weight: 600; cursor: pointer; }
+  #toc nav { padding: 0 1.25rem 1rem; }
+  #toc a { display: block; padding: .25rem .75rem; border-left: 2px solid var(--border); color: var(--muted); text-decoration: none; }
+  #toc a:hover { color: var(--text); }
+  #toc a.title { margin-top: 1rem; padding-left: 0; border: 0; color: var(--text); font-weight: 600; }
+  #toc a[aria-current] { border-color: var(--keyword); color: var(--keyword); }
+
+  /* The space at the end lets the last sections reach the top of the window. */
+  main { min-width: 0; max-width: 50rem; padding: 0 1.25rem 60vh; font-size: 1rem; line-height: 1.65; }
+  article + article { margin-top: 4rem; border-top: 1px solid var(--border); }
+  h1, h2, h3 { line-height: 1.25; scroll-margin-top: 4rem; text-wrap: balance; }
+  h1 { margin: 2.5rem 0 1rem; font-size: 2rem; }
+  h2 { margin: 3rem 0 .75rem; font-size: 1.5rem; }
+  h3 { margin: 2rem 0 .5rem; font-size: 1.125rem; }
+  #langage h1 + ul { display: none; } /* the list of sections is already in the menu */
+  main a { color: var(--keyword); }
+  main p { margin: 1rem 0; }
+  li { margin: .25rem 0; }
+  pre, code { font-family: ui-monospace, monospace; }
+  :not(pre) > code { padding: .125rem .3rem; border-radius: 4px; background: var(--bar); font-size: .875em; }
+  pre { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; font-size: .9375rem; line-height: 1.6; tab-size: 4; }
+  main > article > pre, figure { margin: 1rem 0; border: 1px solid var(--border); border-radius: 6px; }
+  figure { overflow: hidden; }
+  .bar { min-height: 0; padding-block: .375rem; font-size: .875rem; font-weight: 600; }
+  pre + .bar { border-top: 1px solid var(--border); }
+  .bar a { margin-left: auto; padding: .125rem 0; }
+  .table { overflow-x: auto; margin: 1rem 0; }
+  table { border-collapse: collapse; }
+  th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--bar); font-size: .875rem; }
+
+  @media (max-width: 30rem) { header p { display: none; } } /* keeps the header on one line */
+  @media (min-width: 56rem) {
+    #layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); align-items: start; }
+    #toc { height: 100dvh; border: 0; border-right: 1px solid var(--border); }
+    #toc summary { display: none; }
+    main { padding-inline: 3rem; }
+    h1, h2, h3 { scroll-margin-top: 1.5rem; }
+  }
+</style>
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="./"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <p>Documentation</p>
+  <nav>
+    <a href="./">Éditeur</a>
+    <a href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire"></nav></details>
+  <main><p role="status">Chargement…</p></main>
+</div>
+<script type="module">
+  import { highlight } from "./common.js";
+
+  // The pages are the Markdown files of docs/, which the tests check. Titles become anchors, so two identical ones would clash.
+  const PAGES = ["README", "langage", "fonctions"];
+  const toc = document.getElementById("toc"), menu = toc.querySelector("nav"), main = document.querySelector("main");
+
+  function element(tag, props, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+
+  function article(name, html) {
+    const page = element("article", { id: name, innerHTML: html });
+    for (const title of page.querySelectorAll("h1, h2, h3")) {
+      // same anchors as GitHub
+      title.id = title.textContent.toLowerCase().replace(/[^\p{L}\d_ -]/gu, "").replaceAll(" ", "-");
+      if (title.tagName !== "H3") {
+        menu.append(element("a", { href: `#${title.id}`, className: title.tagName === "H1" ? "title" : "" }, title.textContent));
+      }
+    }
+    // "langage.md#boucles" and "langage.md" are on this page
+    for (const link of page.querySelectorAll("a[href]")) {
+      link.setAttribute("href", link.getAttribute("href").replace(/^(\w+)\.md(#.*)?$/, (_, file, anchor) => anchor ?? `#${file}`));
+    }
+    for (const table of page.querySelectorAll("table")) {
+      const box = element("div", { className: "table" });
+      table.replaceWith(box);
+      box.append(table);
+    }
+    for (const code of page.querySelectorAll("pre > .language-algo")) {
+      const program = code.parentElement, result = program.nextElementSibling, figure = element("figure");
+      const text = code.textContent.trimEnd();
+      const editor = `./#${new URLSearchParams({ code: text, entrees: "" })}`;
+      code.replaceChildren(...highlight(text));
+      program.replaceWith(figure);
+      figure.append(element("div", { className: "bar" }, "Programme", element("a", { href: editor, target: "_blank" }, "Essayer")), program);
+      if (result?.querySelector(".language-text")) figure.append(element("div", { className: "bar" }, "Résultat"), result);
+    }
+    for (const code of page.querySelectorAll(".language-text")) code.classList.toggle("error", code.textContent.startsWith("Erreur"));
+    return page;
+  }
+
+  function markCurrent() {
+    const titles = [...main.querySelectorAll("h1, h2")];
+    const current = titles.findLast((title) => title.getBoundingClientRect().top < 100) ?? titles[0];
+    for (const link of menu.children) link.ariaCurrent = decodeURIComponent(link.hash) === `#${current.id}` ? "true" : null;
+  }
+
+  // The menu is always open on a wide screen, and folds after each choice on a phone.
+  const wide = matchMedia("(min-width: 56rem)");
+  wide.onchange = () => { toc.open = wide.matches; };
+  wide.onchange();
+  menu.onclick = wide.onchange;
+
+  try {
+    const [{ marked }, ...texts] = await Promise.all([
+      import("https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.esm.js"),
+      ...PAGES.map(async (name) => {
+        const response = await fetch(`../docs/${name}.md`);
+        if (!response.ok) throw new Error(`${name}.md : ${response.status}`);
+        return response.text();
+      }),
+    ]);
+    main.replaceChildren(...PAGES.map((name, i) => article(name, marked.parse(texts[i]))));
+    // The browser looked for the section of the address before it existed.
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    document.onscroll = markCurrent;
+    markCurrent();
+  } catch (error) {
+    console.error(error);
+    main.replaceChildren(element("p", { role: "status" }, "Le chargement a échoué. Vérifiez la connexion puis rechargez la page, ou lisez la ",
+      element("a", { href: "https://github.com/RayenMnif/algo/blob/main/docs/README.md" }, "documentation sur GitHub"), "."));
+  }
+</script>
+</body>
+</html>

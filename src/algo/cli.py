@@ -1,19 +1,15 @@
-#!/usr/bin/env python3
+from sys import argv, exit, setrecursionlimit
 
-from runtime.environment import setup_global_env
-from src.parser import *
-from src.lexer import * 
-from sys import argv, exit
-from runtime.interpreter import *
+from algo import __version__
+from algo.builtins import setup_global_env
+from algo.errors import AlgoError
+from algo.interpreter import evaluate
+from algo.parser import Parser
 
-"""
-    sorry for the bad code that i wrote :')
-                                 - Rayen Mnif 
-"""
 
 def main():
 
-    dev = False
+    setrecursionlimit(10000) # one Algo call uses several Python calls
 
     env = setup_global_env()
 
@@ -23,16 +19,16 @@ def main():
 
     if len(argv) == 2:
         try:
-            with open(argv[1], "r") as script:
+            with open(argv[1], "r", encoding="utf-8-sig") as script:
                 src = script.read()
                 program = Parser(src).produce_ast()
-                if dev:
-                    print(program)
-                    print("-----------------------------")
                 evaluate(program, env)
-        except FileNotFoundError: Error(f"fichier non valide: on ne peut pas trouver le fichier '{argv[1]}'")
+        except AlgoError as error: exit(error.report(src))
+        except RecursionError: exit("Erreur : le programme est trop imbriqué")
+        except FileNotFoundError: exit(f"Erreur : le fichier '{argv[1]}' n'existe pas")
+        except UnicodeDecodeError: exit(f"Erreur : le fichier '{argv[1]}' n'est pas un texte UTF-8")
+        except OSError as error: exit(f"Erreur : impossible de lire le fichier '{argv[1]}' ({error.strerror})")
         except KeyboardInterrupt: exit(0)
-        except EOFError: exit(0)
 
     else:
         print(""" 
@@ -46,12 +42,12 @@ def main():
          ░   ▒     ░ ░   ░ ░   ░ ░ ░ ░ ▒  
              ░  ░    ░  ░      ░     ░ ░  
                                           
-     Tunisian shitty pseudo/programming language
+     Pseudo-code interpreter for Tunisian high schools
 
     Type "exit", "quit" to quit 
          "help", "credits" for more information
 
-    Algo v0.0.1 (Beta)
+    Algo v""" + __version__ + """ (Beta)
     """)
         while True:
             try:
@@ -61,13 +57,14 @@ def main():
                     print("project by Rayen Mnif")
                     exit()
                 if prompt.upper() == "HELP":
-                    print("the docs are not available at the moment")
+                    print("https://github.com/RayenMnif/algo/tree/main/docs")
                     exit()
                 program = Parser(prompt).produce_ast()
-                if dev:
-                    print(program)
-                    print("------------------------------------")
                 print(evaluate(program, env))
+            except AlgoError as error:
+                print(f"Erreur : {error}")
+            except RecursionError:
+                print("Erreur : le programme est trop imbriqué")
             except KeyboardInterrupt:
                 exit()
             except EOFError:

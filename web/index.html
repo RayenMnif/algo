@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo en ligne</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="common.css">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+
+  main { flex: 1; display: grid; }
+  section { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .bar :is(label, h2) { margin: 0; font-size: .9375rem; font-weight: 600; }
+  small { font-size: .875rem; }
+  textarea, pre { margin: 0; padding: 1rem 1.25rem; border: 0; border-radius: 0; background: none; color: inherit;
+                  font: .9375rem/1.6 ui-monospace, monospace; tab-size: 4; }
+
+  /* The coloured copy lies under the textarea, whose own text is transparent. */
+  .editor { display: flex; height: 60vh; overflow: hidden; }
+  #lines { flex: none; padding: 1rem .75rem 1rem 1.25rem; color: var(--muted); text-align: right; user-select: none; }
+  .text { flex: 1; position: relative; overflow: hidden; }
+  .text > * { padding-left: .75rem; }
+  #code { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; color: transparent; caret-color: var(--text); }
+  #code::selection { background: #3b6ea566; color: transparent; }
+  #colors { position: absolute; top: 0; left: 0; }
+
+  #inputs { resize: vertical; }
+  #inputs + .bar { border-top: 1px solid var(--border); }
+  #status { flex: 1 1 6rem; }
+  #shared { flex: 1; text-align: right; }
+  #run { border-color: var(--text); background: var(--text); color: var(--bg); }
+  #run:hover:enabled { background: light-dark(#3b424d, #ccc); }
+  #run:disabled { opacity: .45; cursor: default; }
+  #stop:disabled, #stop:enabled + #run { display: none; }
+  #output { flex: 1; min-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  @media (pointer: coarse) { textarea, pre { font-size: 1rem; } } /* below 16px, iPhones zoom in on the field */
+  @media (max-width: 55.99rem) { main > section + section { border-top: 1px solid var(--border); } header p { order: 1; width: 100%; }
+                                 #output { max-height: 60vh; } }
+  @media (min-width: 56rem) {
+    body { height: 100dvh; min-height: 36rem; }
+    main { min-height: 0; grid-template: minmax(0, 1fr) / 3fr 2fr; }
+    main > section + section { border-left: 1px solid var(--border); }
+    .editor { flex: 1; height: auto; min-height: 0; }
+  }
+</style>
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+</head>
+<body>
+<header>
+  <!-- Same drawing as docs/images/logo-*.svg, inline so that it follows the theme button. -->
+  <h1 class="logo"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></h1>
+  <p>Écrivez votre algorithme comme au lycée, puis exécutez-le.</p>
+  <nav>
+    <a href="docs.html" target="_blank">Documentation</a>
+    <a href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<main>
+  <section>
+    <div class="bar">
+      <label for="code">Programme</label>
+      <small id="shared" role="status"></small>
+      <button id="share" class="icon" aria-label="Partager" title="Partager : copier un lien vers ce programme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+      </button>
+      <button id="clear" class="icon" aria-label="Tout effacer" title="Tout effacer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/></svg>
+      </button>
+    </div>
+    <div class="editor">
+      <pre id="lines" aria-hidden="true"></pre>
+      <div class="text">
+        <pre id="colors" aria-hidden="true"></pre>
+        <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" aria-description="Échap puis Tab pour sortir de l'éditeur"></textarea>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="bar"><label for="inputs">Entrées</label> <small>une ligne par <code>Lire</code></small></div>
+    <textarea id="inputs" rows="5" spellcheck="false">3
+12
+9
+15</textarea>
+    <div class="bar">
+      <h2 id="output-title">Résultat</h2>
+      <span id="status" role="status">Chargement de Python…</span>
+      <button id="stop" disabled>Arrêter</button>
+      <button id="run" disabled>Exécuter</button>
+    </div>
+    <pre id="output" tabindex="0" role="region" aria-labelledby="output-title"></pre>
+  </section>
+</main>
+<script type="module">
+  import { highlight } from "./common.js";
+
+  const [run, stop, share, shared, clear, status, code, lines, colors, inputs, output] =
+    ["run", "stop", "share", "shared", "clear", "status", "code", "lines", "colors", "inputs", "output"].map((id) => document.getElementById(id));
+  let worker, pending = "", refocus = false;
+
+  function paint() {
+    const text = code.value;
+    colors.replaceChildren(...highlight(text));
+    lines.textContent = text.split("\n").map((_, i) => i + 1).join("\n");
+  }
+  code.oninput = (event) => {
+    if (event.inputType === "insertLineBreak") {
+      // Enter keeps the indentation of the previous line.
+      const spaces = code.value.slice(0, code.selectionStart).split("\n").at(-2).match(/^[ \t]*/)[0];
+      if (spaces) replace(code.selectionStart, code.selectionStart, spaces);
+    }
+    paint();
+  };
+  code.onscroll = () => {
+    colors.style.translate = `${-code.scrollLeft}px ${-code.scrollTop}px`;
+    lines.style.translate = `0 ${-code.scrollTop}px`;
+  };
+
+  // Uses execCommand because assigning code.value would erase the undo history (Ctrl+Z).
+  function replace(start, end, text) {
+    code.setSelectionRange(start, end);
+    document.execCommand(text ? "insertText" : "delete", false, text);
+  }
+
+  // Tab adds 4 spaces, Shift+Tab (back) removes up to 4. A selection of several lines moves as a block.
+  function indent(back) {
+    const { value, selectionStart: start, selectionEnd: end } = code;
+    if (!back && !value.slice(start, end).includes("\n")) return replace(start, end, "    ");
+    const first = value.slice(0, start).lastIndexOf("\n") + 1;
+    // When the selection ends at the very start of a line, that line is left out.
+    const last = (value + "\n").indexOf("\n", end > start && value[end - 1] === "\n" ? end - 1 : end);
+    const old = value.slice(first, last);
+    const text = back ? old.replace(/^(\t| {1,4})/gm, "") : old.replace(/^(?=.)/gm, "    ");
+    if (text === old) return;
+    replace(first, last, text);
+    if (start === end) code.selectionStart = code.selectionEnd = Math.max(first, start + text.length - old.length);
+    else code.setSelectionRange(first, first + text.length);
+  }
+
+  // True just after Escape: the next Tab then moves to the next field, for people who only use the keyboard.
+  let tabLeaves = false;
+  code.onkeydown = (event) => {
+    if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key === "Tab" && !tabLeaves) {
+      event.preventDefault();
+      indent(event.shiftKey);
+    }
+    if (event.key !== "Shift") tabLeaves = event.key === "Escape";
+  };
+
+  // Drawn once per frame: one update per message freezes Firefox on long results.
+  function show(text) {
+    if (!pending) requestAnimationFrame(() => { output.append(pending); pending = ""; });
+    pending += text;
+  }
+
+  function finish(error) {
+    if (!error) return setState("Terminé.", { canRun: true });
+    const line = document.createElement("span");
+    line.className = "error";
+    line.textContent = error;
+    output.append(pending, line);
+    pending = "";
+    setState("Erreur.", { canRun: true });
+    line.scrollIntoView({ block: "nearest" });
+  }
+
+  function setState(text, { canRun = false, canStop = false } = {}) {
+    refocus ||= document.activeElement === stop;
+    status.textContent = text;
+    run.disabled = !canRun;
+    stop.disabled = !canStop;
+    // Hiding a button drops the keyboard focus, so it moves to the visible one if the user is still there.
+    if (canRun && refocus) {
+      refocus = false;
+      if ([stop, document.body].includes(document.activeElement)) run.focus({ preventScroll: true });
+    }
+  }
+
+  function startWorker(readyText) {
+    worker = new Worker("worker.js", { type: "module" });
+    const failed = () => setState("Le chargement a échoué. Vérifiez la connexion puis rechargez la page.");
+    worker.onerror = failed;
+    worker.onmessage = ({ data }) => {
+      if (data.type === "ready") setState(readyText, { canRun: true });
+      if (data.type === "failed") failed();
+      if (data.type === "done") finish(data.error);
+      if (data.type === "crashed") restart(`Erreur interne de l'interpréteur : ${data.text}.`);
+      if (data.type === "output") show(data.text);
+    };
+  }
+
+  // Python cannot be interrupted from outside, so the worker is replaced.
+  function restart(reason) {
+    worker.onmessage = null;
+    worker.terminate();
+    setState(`${reason} Redémarrage…`);
+    startWorker(reason);
+  }
+
+  run.onclick = () => {
+    output.textContent = pending = "";
+    setState("Exécution…", { canStop: true });
+    worker.postMessage({ code: code.value, inputs: inputs.value });
+    stop.focus({ preventScroll: true });
+    output.scrollIntoView({ block: "nearest" });
+  };
+  stop.onclick = () => restart("Arrêté.");
+
+  // The program is in the link itself, after the "#": nothing is stored on a server.
+  // shortcut: the link is about twice as long as the program, compression would help if an app cuts long links
+  share.onclick = async () => {
+    history.replaceState(null, "", "#" + new URLSearchParams({ code: code.value, entrees: inputs.value }));
+    try {
+      await navigator.clipboard.writeText(location.href);
+      shared.textContent = "Lien copié";
+    } catch {
+      shared.textContent = "Copiez l'adresse de la page";
+    }
+    setTimeout(() => { shared.textContent = ""; }, 4000);
+  };
+
+  clear.onclick = () => {
+    if ((code.value || inputs.value) && !confirm("Effacer le programme, les entrées et le résultat ?")) return;
+    if (!stop.disabled) restart("Arrêté."); // otherwise its results would keep coming
+    else if (!run.disabled) status.textContent = "Prêt.";
+    code.value = inputs.value = output.textContent = pending = "";
+    paint();
+    code.focus();
+  };
+
+  // A shared program is only displayed: it runs when the user clicks Exécuter.
+  function openShared() {
+    const link = new URLSearchParams(location.hash.slice(1));
+    if (!link.has("code")) return false;
+    code.value = link.get("code");
+    inputs.value = link.get("entrees") ?? "";
+    paint();
+    return true;
+  }
+  window.onhashchange = openShared;
+
+  startWorker("Prêt.");
+  if (!openShared()) {
+    const sample = await fetch("../examples/moyenne.algo");
+    if (sample.ok && !code.value) code.value = await sample.text();
+    paint();
+  }
+</script>
+</body>
+</html>

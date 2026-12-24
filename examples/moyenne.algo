@@ -1,0 +1,30 @@
+# Programme principal
+Algorithme Classe
+n : Entier
+notes : Tableau de 40 Réel
+Début
+    saisir(notes, n)
+    Ecrire("Moyenne : ", moyenne(notes, n))
+Fin
+
+# Procédure : lit le nombre d'élèves, puis leurs notes
+Procédure saisir(T : Tableau, @n : Entier)
+Début
+    Répéter
+        Lire(n)
+    Jusqu'à (n >= 1) Et (n <= 40)
+    Pour i de 0 à n - 1 Faire
+        Lire(T[i])
+    Fin Pour
+Fin
+
+# Fonction : renvoie la moyenne des notes
+Fonction moyenne(T : Tableau, n : Entier) : Réel
+somme : Réel
+Début
+    somme <- 0
+    Pour i de 0 à n - 1 Faire
+        somme <- somme + T[i]
+    Fin Pour
+    Retourner somme / n
+Fin

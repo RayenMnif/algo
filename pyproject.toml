@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "algo"
+description = "Interpreter for the pseudo-code taught in Tunisian high schools"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rayen Mnif" }]
+requires-python = ">=3.11"
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/RayenMnif/algo"
+
+[project.scripts]
+algo = "algo.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "algo.__version__" }

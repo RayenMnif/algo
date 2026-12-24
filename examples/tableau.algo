@@ -1,0 +1,38 @@
+# Remplir un tableau, l'afficher puis chercher son maximum
+
+Algorithme Tableaux
+T : Tableau de 100 Entier
+n : Entier
+Début
+    Remplir(T, n)
+    Afficher(T, n)
+    Écrire("Maximum : ", Maximum(T, n))
+Fin
+
+Procédure Remplir(@T : Tab, @n : Entier)
+Début
+    Répéter
+        Lire(n)
+    Jusqu'à n ∈ [1..100]
+    Pour i de 0 à n - 1 Faire
+        Lire(T[i])
+    Fin Pour
+Fin
+
+Procédure Afficher(T : Tab, n : Entier)
+Début
+    Pour i de 0 à n - 1 Faire
+        Écrire("T[", i, "] = ", T[i])
+    Fin Pour
+Fin
+
+Fonction Maximum(T : Tab, n : Entier) : Entier
+Début
+    max ← T[0]
+    Pour i de 1 à n - 1 Faire
+        Si T[i] > max Alors
+            max ← T[i]
+        Fin Si
+    Fin Pour
+    Retourner max
+Fin
