@@ -14,16 +14,19 @@ from urllib.parse import unquote
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def algo(code=None, stdin=""):
-    """ runs a script, or the interactive prompt when there is no code """
-    args = [sys.executable, "-m", "algo"]
-    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.path.join(ROOT, "src")}
+def algo(code=None, stdin="", args=()):
+    """ runs a script, or the interactive prompt when there is no code; ALGO_BIN tests a built executable instead of src/ """
+    if "ALGO_BIN" in os.environ:
+        args, env = [os.path.abspath(os.environ["ALGO_BIN"]), *args], None
+    else:
+        args = [sys.executable, "-m", "algo", *args]
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.path.join(ROOT, "src")}
     with tempfile.TemporaryDirectory() as folder:
         if code is not None:
             path = os.path.join(folder, "test.algo")
             with open(path, "w", encoding="utf-8") as script: script.write(code)
             args.append(path)
-        return subprocess.run(args, input=stdin, capture_output=True, encoding="utf-8", env=env, cwd=folder, timeout=10)
+        return subprocess.run(args, input=stdin, capture_output=True, encoding="utf-8", env=env, cwd=folder, timeout=30)
 
 
 def in_procedure(body):
@@ -409,6 +412,15 @@ class TestAlgo(unittest.TestCase):
                 else: self.assertIsNone(words)
         for (text, expected), (words, chosen) in zip(first.items(), json.loads(result.stdout)[len(cases):]):
             with self.subTest(text): self.assertEqual(expected, chosen, words)
+
+    def test_version(self):
+        result = algo(args=["--version"])
+        self.assertRegex(result.stdout.strip(), r"^algo \d+\.\d+\.\d+$")
+        self.assertEqual((result.stderr, result.returncode), ("", 0))
+
+    def test_missing_file(self):
+        result = algo(args=["absent.algo"])
+        self.assertEqual((result.stderr, result.returncode), ("Erreur : le fichier 'absent.algo' n'existe pas\n", 1))
 
     def test_prompt_survives_an_error(self):
         self.assertIn(">> 5\n", algo(stdin="x <- 5\nzzz\necrire(x)\n").stdout.split("n'existe pas")[1])

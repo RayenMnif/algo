@@ -79,8 +79,21 @@ Symbols that are not on the keyboard have [another spelling](docs/langage.md#le-
 
 ## Install
 
-The [web version](https://rayenmnif.github.io/algo/web/) needs no installation. To run Algo on your computer, you need
-Python 3.11 or newer and nothing else:
+The [web version](https://rayenmnif.github.io/algo/web/) needs no installation. To run Algo on your computer, download a
+standalone executable from the [latest release](https://github.com/RayenMnif/algo/releases/latest). Python is not
+required.
+
+| Platform | Download | Run |
+|---|---|---|
+| Windows x64 | `algo-<version>-windows-x64.zip` | unzip, then `algo.exe` |
+| Linux x86_64 | `algo-<version>-linux-x86_64.tar.gz` | `tar xzf algo-<version>-linux-x86_64.tar.gz`, then `./algo` |
+| macOS Apple Silicon | `algo-<version>-macos-arm64.tar.gz` | `tar xzf algo-<version>-macos-arm64.tar.gz`, then `./algo` |
+| macOS Intel | `algo-<version>-macos-x86_64.tar.gz` | `tar xzf algo-<version>-macos-x86_64.tar.gz`, then `./algo` |
+
+Each release also attaches `SHA256SUMS.txt`. On Windows, if SmartScreen blocks `algo.exe`, click "More info", then "Run
+anyway". On macOS, if Gatekeeper blocks the downloaded binary, run `xattr -d com.apple.quarantine ./algo`.
+
+You can also install Algo with Python 3.11 or newer and pip:
 
 ```
 pip install git+https://github.com/RayenMnif/algo
@@ -89,10 +102,18 @@ pip install git+https://github.com/RayenMnif/algo
 ```
 algo program.algo   # run a file
 algo                # interactive prompt
+algo --version      # print the version
 ```
 
 > [!WARNING]
 > Do not use `pip install algo`: that name belongs to an unrelated package on PyPI.
+
+### Releases
+
+Pushing a version tag such as `v1.0.0` runs the Release workflow, which builds the four standalone executables on
+native Windows, Linux and macOS runners, tests each one, and publishes them with their SHA256 checksums on the GitHub
+Release. The version in `src/algo/__init__.py` must match the tag (`1.0.0` for `v1.0.0`). The workflow can also be run
+manually from the Actions tab to build and test the executables without publishing a release.
 
 ## Contributing
 

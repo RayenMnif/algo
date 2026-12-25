@@ -10,6 +10,10 @@ from algo.values import NullValue
 
 def main():
 
+    if len(argv) == 2 and argv[1] == "--version":
+        print(f"algo {__version__}")
+        exit(0)
+
     setrecursionlimit(10000) # one Algo call uses several Python calls
 
     env = setup_global_env()
