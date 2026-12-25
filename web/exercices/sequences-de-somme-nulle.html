@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séquences de somme nulle : exercice corrigé, bac informatique 2022 | Algo</title>
+<meta name="description" content="Bac 2022, session principale, exercice 2 (3,5 points) : matrice, trois boucles, fichier texte. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/sequences-de-somme-nulle.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Séquences de somme nulle : exercice corrigé, bac informatique 2022 | Algo">
+<meta property="og:description" content="Bac 2022, session principale, exercice 2 (3,5 points) : matrice, trois boucles, fichier texte. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/sequences-de-somme-nulle.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Séquences de somme nulle"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html" aria-current="page">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Séquences de somme nulle</h1>
+<p>Bac 2022, session principale, exercice 2 (3,5 points) :
+<a href="http://www.bacweb.tn/bac/2022/principale/informatique/algorithme_nr.pdf">sujet</a>,
+<a href="http://www.bacweb.tn/bac/2022/principale/informatique/algorithme_nr_c.pdf">corrigé officiel</a></p>
+<p><code>M</code> est une matrice carrée de <code>N</code> lignes et <code>N</code> colonnes d&#39;entiers. On cherche, dans chaque ligne, les
+suites d&#39;au moins deux cases voisines dont la somme est 0. Écrivez la procédure <code>Remplir_F(M, N, @F)</code>
+qui crée un fichier texte. Sa première ligne est le titre « Les séquences contiguës des lignes ».
+Chaque ligne suivante décrit une séquence : le numéro de la ligne, la colonne de début et la colonne de fin.</p>
+<p>Dans la première ligne de cette matrice, <code>2 + (-5) + 3 = 0</code> donne la séquence <code>0 1 3</code> :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0</strong></td>
+<td>20</td>
+<td>2</td>
+<td>-5</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>10</td>
+<td>3</td>
+<td>0</td>
+<td>60</td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>1</td>
+<td>2</td>
+<td>-3</td>
+<td>2</td>
+<td>-2</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>30</td>
+<td>-5</td>
+<td>40</td>
+<td>50</td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>-7</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+<td>-9</td>
+</tr>
+</tbody></table>
+</div>
+<details>
+<summary>Correction</summary><p>Pour chaque début <code>j</code>, on ajoute les cases suivantes une par une. La somme est ainsi mise à jour sans
+être recalculée. On ne s&#39;arrête pas à la première somme nulle : une séquence plus longue peut commencer
+au même endroit, comme <code>2 0 2</code> et <code>2 0 4</code>.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Mat = Tableau de 10 lignes * 10 colonnes Entier
+
+Procédure Remplir_F(M : Mat, N : Entier, @F : Texte)
+i, j, k, S : Entier
+Début
+    Ouvrir(&quot;Sequences.txt&quot;, F, &quot;w&quot;)
+    Écrire_nl(F, &quot;Les séquences contiguës des lignes&quot;)
+    Pour i de 0 à N - 1 Faire
+        Pour j de 0 à N - 2 Faire
+            S ← M[i, j]
+            Pour k de j + 1 à N - 1 Faire
+                S ← S + M[i, k]
+                Si S = 0 Alors
+                    Écrire_nl(F, i, &quot; &quot;, j, &quot; &quot;, k)
+                Fin Si
+            Fin Pour
+        Fin Pour
+    Fin Pour
+    Fermer(F)
+Fin
+
+Algorithme Sequences
+M : Mat
+F : Texte
+ligne : Chaîne
+Début
+    M[0, 0] ← 20  M[0, 1] ← 2   M[0, 2] ← -5  M[0, 3] ← 3   M[0, 4] ← 2
+    M[1, 0] ← 10  M[1, 1] ← 3   M[1, 2] ← 0   M[1, 3] ← 60  M[1, 4] ← 2
+    M[2, 0] ← 1   M[2, 1] ← 2   M[2, 2] ← -3  M[2, 3] ← 2   M[2, 4] ← -2
+    M[3, 0] ← 30  M[3, 1] ← -5  M[3, 2] ← 40  M[3, 3] ← 50  M[3, 4] ← 2
+    M[4, 0] ← -7  M[4, 1] ← 4   M[4, 2] ← 2   M[4, 3] ← 1   M[4, 4] ← -9
+    Remplir_F(M, 5, F)
+
+    Ouvrir(&quot;Sequences.txt&quot;, F, &quot;r&quot;)
+    Tant que Non Fin_fichier(F) Faire
+        Lire_ligne(F, ligne)
+        Écrire(ligne)
+    Fin Tant que
+    Fermer(F)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Les séquences contiguës des lignes
+0 1 3
+0 2 4
+2 0 2
+2 0 4
+2 3 4
+4 0 3
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="points-cols.html">Points cols</a></p>
+</main>
+</div>
+</body>
+</html>

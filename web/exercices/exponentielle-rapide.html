@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exponentielle rapide : exercice corrigé, bac informatique 2022 | Algo</title>
+<meta name="description" content="Bac 2022, session de contrôle, exercice 2 (5,5 points) : récursivité, somme d'une série. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/exponentielle-rapide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Exponentielle rapide : exercice corrigé, bac informatique 2022 | Algo">
+<meta property="og:description" content="Bac 2022, session de contrôle, exercice 2 (5,5 points) : récursivité, somme d'une série. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/exponentielle-rapide.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Exponentielle rapide"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html" aria-current="page">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Exponentielle rapide</h1>
+<p>Bac 2022, session de contrôle, exercice 2 (5,5 points) :
+<a href="http://www.bacweb.tn/bac/2022/controle/informatique/algorithme_nr.pdf">sujet</a>,
+<a href="http://www.bacweb.tn/bac/2022/controle/informatique/algorithme_nr_c.pdf">corrigé officiel</a></p>
+<p>Pour calculer <code>a ^ n</code> avec peu de multiplications, on utilise la moitié de l&#39;exposant : <code>a ^ 10</code> est le carré de
+<code>a ^ 5</code>, et <code>a ^ 5</code> est le carré de <code>a ^ 2</code> multiplié par <code>a</code>.</p>
+<ol>
+<li>Écrivez la fonction récursive <code>Expo_rapide(a, n)</code> qui calcule <code>a ^ n</code> de cette façon.</li>
+<li>Écrivez la fonction <code>Exponentielle(x)</code> qui calcule e<sup>x</sup> pour un entier naturel <code>x</code>, avec la
+somme 1 + x + x²/2! + x³/3! + … Elle s&#39;arrête quand deux sommes successives diffèrent d&#39;au plus 0.00001.</li>
+<li>Soit f(x) = 1 / (x<sup>n</sup> × e<sup>x</sup>). Écrivez la procédure <code>Verif(@FLim, n)</code> qui écrit dans un
+fichier texte f(1), f(2), f(3)… Elle s&#39;arrête après la première valeur inférieure ou égale à 0.00001.</li>
+</ol>
+<details>
+<summary>Correction</summary><p>Dans <code>Expo_rapide</code>, rangez le résultat de l&#39;appel récursif dans une variable. Si vous écrivez l&#39;appel deux fois,
+chaque appel en lance deux autres, et la méthode n&#39;est plus rapide du tout.</p>
+<p>L&#39;écart entre deux sommes successives est le dernier terme ajouté : c&#39;est lui que l&#39;on compare à 0.00001.</p>
+<p>Dans le résultat, <code>e-05</code> signifie « multiplié par 10 puissance -5 ».</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Fonction Expo_rapide(a : Entier, n : Entier) : Entier
+p : Entier
+Début
+    Si n = 0 Alors
+        Retourner 1
+    Fin Si
+    p ← Expo_rapide(a, n Div 2)
+    Si n Mod 2 = 0 Alors
+        Retourner p * p
+    Sinon
+        Retourner a * p * p
+    Fin Si
+Fin
+
+Fonction Fact(n : Entier) : Entier
+Début
+    Si n = 0 Alors
+        Retourner 1
+    Fin Si
+    Retourner n * Fact(n - 1)
+Fin
+
+Fonction Exponentielle(x : Entier) : Réel
+S, terme : Réel
+n : Entier
+Début
+    S ← 1
+    n ← 0
+    Répéter
+        n ← n + 1
+        terme ← Expo_rapide(x, n) / Fact(n)
+        S ← S + terme
+    Jusqu&#39;à terme ≤ 0.00001
+    Retourner S
+Fin
+
+Procédure Verif(@FLim : Texte, n : Entier)
+x : Entier
+y : Réel
+Début
+    Ouvrir(&quot;FLim.txt&quot;, FLim, &quot;w&quot;)
+    x ← 0
+    Répéter
+        x ← x + 1
+        y ← 1 / (Expo_rapide(x, n) * Exponentielle(x))
+        Écrire_nl(FLim, y)
+    Jusqu&#39;à y ≤ 0.00001
+    Fermer(FLim)
+Fin
+
+Algorithme Limite
+F : Texte
+ligne : Chaîne
+Début
+    Écrire(&quot;2 ^ 100 = &quot;, Expo_rapide(2, 100))
+    Écrire(&quot;e = &quot;, Arrondi(Exponentielle(1) * 10000) / 10000)
+    Verif(F, 5)
+    Ouvrir(&quot;FLim.txt&quot;, F, &quot;r&quot;)
+    Tant que Non Fin_fichier(F) Faire
+        Lire_ligne(F, ligne)
+        Écrire(ligne)
+    Fin Tant que
+    Fermer(F)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">2 ^ 100 = 1267650600228229401496703205376
+e = 2.7183
+0.3678794821625896
+0.004229228478061808
+0.0002048850594471057
+1.7886366284729745e-05
+2.1561430789632414e-06
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="matrice-stochastique.html">Matrice stochastique</a></p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aire sous une courbe : algorithme en pseudo-code à exécuter | Algo</title>
+<meta name="description" content="L'aire entre une courbe et l'axe des abscisses, sur [a, b], s'obtient en découpant l'intervalle en n bandes de largeur h = (b - a) / n, puis en additionnant leurs aires.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/algorithmes/aire-sous-une-courbe.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Aire sous une courbe : algorithme en pseudo-code à exécuter | Algo">
+<meta property="og:description" content="L'aire entre une courbe et l'axe des abscisses, sur [a, b], s'obtient en découpant l'intervalle en n bandes de largeur h = (b - a) / n, puis en additionnant leurs aires.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/algorithmes/aire-sous-une-courbe.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Algorithmes classiques","item":"https://rayenmnif.github.io/algo/web/algorithmes/"},{"@type":"ListItem","position":3,"name":"Aire sous une courbe"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html" class="extra">Documentation</a>
+    <a href="../algorithmes/" aria-current="page">Algorithmes</a>
+    <a href="../exercices/">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Algorithmes classiques</a>
+    <a href="tri-par-selection.html">Tri par sélection</a>
+    <a href="tri-a-bulles.html">Tri à bulles</a>
+    <a href="tri-par-insertion.html">Tri par insertion</a>
+    <a href="tri-shell.html">Tri Shell</a>
+    <a href="recherche-dichotomique.html">Recherche dichotomique</a>
+    <a href="pgcd-et-ppcm.html">PGCD et PPCM</a>
+    <a href="nombres-premiers.html">Nombres premiers</a>
+    <a href="conversion-entre-bases.html">Conversion entre bases</a>
+    <a href="combinaisons-et-arrangements.html">Combinaisons et arrangements</a>
+    <a href="resoudre-fx-0.html">Résoudre f(x) = 0</a>
+    <a href="point-fixe.html">Point fixe</a>
+    <a href="aire-sous-une-courbe.html" aria-current="page">Aire sous une courbe</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Algorithmes classiques</a></p>
+<h1>Aire sous une courbe</h1>
+<p>L&#39;aire entre une courbe et l&#39;axe des abscisses, sur [a, b], s&#39;obtient en découpant l&#39;intervalle en <code>n</code> bandes de
+largeur <code>h = (b - a) / n</code>, puis en additionnant leurs aires.</p>
+<p>La méthode des rectangles prend la hauteur au milieu de chaque bande. La méthode des trapèzes prend la moyenne des
+hauteurs des deux bords. L&#39;aire exacte sous f(x) = x² entre 0 et 3 est 9.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Fonction f(x : Réel) : Réel
+Début
+    Retourner x * x
+Fin
+
+Fonction Rectangles(a : Réel, b : Réel, n : Entier) : Réel
+h, S : Réel
+i : Entier
+Début
+    h ← (b - a) / n
+    S ← 0
+    Pour i de 0 à n - 1 Faire
+        S ← S + f(a + (i + 0.5) * h)
+    Fin Pour
+    Retourner S * h
+Fin
+
+Fonction Trapezes(a : Réel, b : Réel, n : Entier) : Réel
+h, S : Réel
+i : Entier
+Début
+    h ← (b - a) / n
+    S ← (f(a) + f(b)) / 2
+    Pour i de 1 à n - 1 Faire
+        S ← S + f(a + i * h)
+    Fin Pour
+    Retourner S * h
+Fin
+
+Algorithme Aires
+Début
+    Écrire(&quot;Rectangles, n = 10 : &quot;, Arrondi(Rectangles(0, 3, 10) * 10000) / 10000)
+    Écrire(&quot;Trapèzes, n = 10 : &quot;, Arrondi(Trapezes(0, 3, 10) * 10000) / 10000)
+    Écrire(&quot;Rectangles, n = 1000 : &quot;, Arrondi(Rectangles(0, 3, 1000) * 10000) / 10000)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Rectangles, n = 10 : 8.9775
+Trapèzes, n = 10 : 9.045
+Rectangles, n = 1000 : 9.0
+</code></pre></figure>
+
+<p>On calcule <code>a + i * h</code> à chaque tour au lieu d&#39;ajouter <code>h</code> à <code>x</code> : les petites erreurs d&#39;arrondi ne s&#39;accumulent pas. Et
+on multiplie par <code>h</code> une seule fois, à la fin.</p>
+</article>
+</main>
+</div>
+</body>
+</html>

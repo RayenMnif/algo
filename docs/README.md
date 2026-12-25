@@ -4,6 +4,7 @@ Algo exécute les algorithmes écrits dans la syntaxe enseignée au lycée en Tu
 
 - [Le langage](langage.md) : variables, conditions, boucles, fonctions, tableaux, enregistrements, fichiers
 - [Les fonctions prédéfinies](fonctions.md) : `Écrire`, `Lire`, `Long`, `Aléa`…
+- [Algorithmes classiques](algorithmes.md) : tris, recherche dichotomique, PGCD, conversions…
 - [Exercices du bac](exercices.md) : vingt exercices d'examen avec leurs corrections
 - [Comprendre une erreur](langage.md#comprendre-une-erreur)
 - [Limites connues](langage.md#limites-connues) : ce qu'Algo ne sait pas encore faire
@@ -42,3 +43,10 @@ appuyez sur Entrée. Tapez `quit` pour en sortir.
 
 Sur le site, le bouton « Partager » (trois points reliés) copie un lien qui contient le programme et ses entrées. Celui qui
 l'ouvre voit le programme et peut le lancer ou le modifier de son côté.
+
+Pour montrer un programme dans un cours en ligne ou un blog, mettez ce lien dans un cadre. Les élèves le lancent sans quitter
+votre page :
+
+```html
+<iframe src="le lien copié" width="100%" height="600" title="Algo"></iframe>
+```

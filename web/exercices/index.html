@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices d'algorithmique corrigés, bac informatique Tunisie | Algo</title>
+<meta name="description" content="Vingt exercices d'algorithmique et programmation du bac tunisien, section Sciences de l'informatique, avec leur correction en pseudo-code à exécuter et modifier en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Exercices d'algorithmique corrigés, bac informatique Tunisie | Algo">
+<meta property="og:description" content="Vingt exercices d'algorithmique et programmation du bac tunisien, section Sciences de l'informatique, avec leur correction en pseudo-code à exécuter et modifier en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title" aria-current="page">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<h1 id="exercices-du-bac">Exercices du bac</h1>
+<p>Vingt exercices tirés des épreuves d&#39;algorithmique et programmation du baccalauréat tunisien,
+section Sciences de l&#39;informatique. Cherchez d&#39;abord sur papier, puis dans
+l&#39;<a href="https://rayenmnif.github.io/algo/web/">éditeur</a>, et n&#39;ouvrez la correction qu&#39;à la fin.</p>
+<p>Les énoncés sont résumés : le lien « sujet » mène au texte officiel, sur le site du ministère. Les cases
+et les caractères sont numérotés à partir de 0, même quand le sujet d&#39;origine commence à 1. Les corrections
+ne sont pas les corrigés officiels : une autre solution peut être juste. Au bac, ajoutez les tableaux
+de déclaration des types et des objets.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Exercice</th>
+<th>À travailler</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../exercices/trier-des-rendez-vous.html">1. Trier des rendez-vous</a></td>
+<td>enregistrements, tri</td>
+</tr>
+<tr>
+<td><a href="../exercices/doctal-en-binaire.html">2. D&#39;octal en binaire</a></td>
+<td>bases, tableau de chaînes</td>
+</tr>
+<tr>
+<td><a href="../exercices/quatre-cases-alignees.html">3. Quatre cases alignées</a></td>
+<td>matrice, compteurs</td>
+</tr>
+<tr>
+<td><a href="../exercices/sequences-de-somme-nulle.html">4. Séquences de somme nulle</a></td>
+<td>matrice, trois boucles, fichier texte</td>
+</tr>
+<tr>
+<td><a href="../exercices/points-cols.html">5. Points cols</a></td>
+<td>matrice, minimum et maximum</td>
+</tr>
+<tr>
+<td><a href="../exercices/tours-de-hanoi.html">6. Tours de Hanoï</a></td>
+<td>récursivité, fichier d&#39;enregistrements</td>
+</tr>
+<tr>
+<td><a href="../exercices/recherche-trichotomique.html">7. Recherche trichotomique</a></td>
+<td>récursivité</td>
+</tr>
+<tr>
+<td><a href="../exercices/tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a></td>
+<td>tri, recherche dichotomique</td>
+</tr>
+<tr>
+<td><a href="../exercices/exponentielle-rapide.html">9. Exponentielle rapide</a></td>
+<td>récursivité, somme d&#39;une série</td>
+</tr>
+<tr>
+<td><a href="../exercices/matrice-stochastique.html">10. Matrice stochastique</a></td>
+<td>réels, produit d&#39;un tableau et d&#39;une matrice</td>
+</tr>
+<tr>
+<td><a href="../exercices/nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a></td>
+<td>arithmétique, tableau d&#39;enregistrements</td>
+</tr>
+<tr>
+<td><a href="../exercices/lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a></td>
+<td>matrice de lettres, palindromes, fichier texte</td>
+</tr>
+<tr>
+<td><a href="../exercices/verifier-des-rib.html">13. Vérifier des RIB</a></td>
+<td>très grands nombres, tri d&#39;un fichier</td>
+</tr>
+<tr>
+<td><a href="../exercices/suite-de-thue-morse.html">14. Suite de Thue-Morse</a></td>
+<td>récurrence, binaire</td>
+</tr>
+<tr>
+<td><a href="../exercices/nombres-bresiliens.html">15. Nombres brésiliens</a></td>
+<td>bases, fichier d&#39;enregistrements</td>
+</tr>
+<tr>
+<td><a href="../exercices/nettoyer-un-texte.html">16. Nettoyer un texte</a></td>
+<td>chaînes, fichiers texte</td>
+</tr>
+<tr>
+<td><a href="../exercices/codage-de-fibonacci.html">17. Codage de Fibonacci</a></td>
+<td>récurrence, chaînes</td>
+</tr>
+<tr>
+<td><a href="../exercices/multiplication-dibn-al-banna.html">18. Multiplication d&#39;Ibn Al Banna</a></td>
+<td>diagonales d&#39;une matrice, retenues</td>
+</tr>
+<tr>
+<td><a href="../exercices/chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a></td>
+<td>binaire, chaînes, fichiers</td>
+</tr>
+<tr>
+<td><a href="../exercices/chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a></td>
+<td>matrices, tri de colonnes</td>
+</tr>
+</tbody></table>
+</div>
+</article>
+</main>
+</div>
+</body>
+</html>

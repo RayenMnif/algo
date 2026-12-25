@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -347,6 +348,23 @@ class TestAlgo(unittest.TestCase):
             listed = re.findall(r'"(\w+\.py)"', re.search(r"const FILES = \[(.*?)\]", worker.read(), re.DOTALL)[1])
         files = {name for name in os.listdir(os.path.join(ROOT, "src", "algo")) if name.endswith(".py")}
         self.assertEqual({*listed}, files - {"cli.py", "__init__.py", "__main__.py"})
+
+    def test_site_links(self):
+        """ every link of the site, and every address of the sitemap, leads to a page and a section that exist """
+        site, pages = "https://rayenmnif.github.io/algo/", {}
+        for path in [os.path.join(ROOT, "index.html"), *glob.glob(os.path.join(ROOT, "web", "**", "*.html"), recursive=True)]:
+            with open(path, encoding="utf-8") as page: pages[path] = page.read()
+        with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as page: pages[os.path.join(ROOT, "sitemap.xml")] = page.read()
+        for path, text in pages.items():
+            for link in re.findall(r'(?:href|src|content)="([^"]+)"|<loc>(.*?)</loc>', text):
+                link = unquote("".join(link))
+                if not link.startswith(site) and (" " in link or re.match(r"\w+:", link) or not re.search(r"[/#]|\.\w+$", link)): continue
+                file, _, anchor = link.partition("#")
+                target = os.path.join(ROOT, file[len(site):]) if file.startswith(site) else os.path.join(os.path.dirname(path), file) if file else path
+                target = os.path.normpath(os.path.join(target, "index.html") if os.path.isdir(target) else target)
+                with self.subTest(os.path.relpath(path, ROOT), link=link):
+                    self.assertTrue(os.path.isfile(target), target)
+                    if anchor: self.assertIn(f'id="{anchor}"', pages[target])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_completion(self):

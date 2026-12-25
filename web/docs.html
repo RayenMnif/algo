@@ -1,58 +1,34 @@
 <!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentation d'Algo</title>
-<meta name="description" content="Le langage algorithmique du lycée expliqué avec des exemples à exécuter en ligne.">
+<title>Le langage algorithmique tunisien : syntaxe et exemples | Algo</title>
+<meta name="description" content="La syntaxe de l'algorithmique enseignée au lycée en Tunisie : variables, conditions, boucles, fonctions, tableaux, enregistrements et fichiers, avec des exemples à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/docs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Le langage algorithmique tunisien : syntaxe et exemples | Algo">
+<meta property="og:description" content="La syntaxe de l'algorithmique enseignée au lycée en Tunisie : variables, conditions, boucles, fonctions, tableaux, enregistrements et fichiers, avec des exemples à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/docs.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="common.css">
-<style>
-  #toc { background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1; max-height: 100dvh; overflow: auto; }
-  #toc summary { padding: .75rem 1.25rem; font-weight: 600; cursor: pointer; }
-  #toc nav { padding: 0 1.25rem 1rem; }
-  #toc a { display: block; padding: .25rem .75rem; border-left: 2px solid var(--border); color: var(--muted); text-decoration: none; }
-  #toc a:hover { color: var(--text); }
-  #toc a.title { margin-top: 1rem; padding-left: 0; border: 0; color: var(--text); font-weight: 600; }
-  #toc a[aria-current] { border-color: var(--keyword); color: var(--keyword); }
-
-  /* The space at the end lets the last sections reach the top of the window. */
-  main { min-width: 0; max-width: 50rem; padding: 0 1.25rem 60vh; font-size: 1rem; line-height: 1.65; }
-  article + article { margin-top: 4rem; border-top: 1px solid var(--border); }
-  h1, h2, h3 { line-height: 1.25; scroll-margin-top: 4rem; text-wrap: balance; }
-  h1 { margin: 2.5rem 0 1rem; font-size: 2rem; }
-  h2 { margin: 3rem 0 .75rem; font-size: 1.5rem; }
-  h3 { margin: 2rem 0 .5rem; font-size: 1.125rem; }
-  #langage h1 + ul { display: none; } /* the list of sections is already in the menu */
-  main a { color: var(--keyword); }
-  main p { margin: 1rem 0; }
-  li { margin: .25rem 0; }
-  pre, code { font-family: ui-monospace, monospace; }
-  :not(pre) > code { overflow-wrap: anywhere; padding: .125rem .3rem; border-radius: 4px; background: var(--bar); font-size: .875em; }
-  pre { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; font-size: .9375rem; line-height: 1.6; tab-size: 4; }
-  main > article > pre, figure { margin: 1rem 0; border: 1px solid var(--border); border-radius: 6px; }
-  figure { overflow: hidden; }
-  .bar { min-height: 0; padding-block: .375rem; font-size: .875rem; font-weight: 600; }
-  pre + .bar { border-top: 1px solid var(--border); }
-  .bar a { margin-left: auto; padding: .125rem 0; }
-  main summary { width: fit-content; padding: .5rem 1rem; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; cursor: pointer; }
-  main summary:hover { border-color: var(--muted); }
-  .table { overflow-x: auto; margin: 1rem 0; }
-  table { border-collapse: collapse; }
-  th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-  th { background: var(--bar); font-size: .875rem; }
-
-  @media (min-width: 56rem) {
-    #layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); align-items: start; }
-    #toc { height: 100dvh; border: 0; border-right: 1px solid var(--border); }
-    #toc summary { display: none; }
-    main { padding-inline: 3rem; }
-    h1, h2, h3 { scroll-margin-top: 1.5rem; }
-  }
-</style>
+<link rel="stylesheet" href="docs.css">
 <script>
   // Before the page is drawn, so that a saved dark theme does not flash white.
   document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="docs.js"></script>
+<script>
+  // The exercises used to be here: docs.html?exercices#6-tours-de-hanoï
+  if (new URLSearchParams(location.search).has("exercices")) {
+    const [, exercise] = decodeURIComponent(location.hash).match(/^#\d+-(.+)/) ?? [];
+    location.replace("exercices/" + (exercise ? exercise.normalize("NFD").replace(/\p{M}/gu, "").replace(/-+/g, "-") + ".html" : ""));
+  }
 </script>
 </head>
 <body>
@@ -60,8 +36,9 @@
   <a class="logo" href="./"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
   <nav>
     <a href="./">Éditeur</a>
-    <a href="docs.html">Documentation</a>
-    <a href="docs.html?exercices">Exercices</a>
+    <a href="docs.html" aria-current="page">Documentation</a>
+    <a href="algorithmes/" class="extra">Algorithmes</a>
+    <a href="exercices/">Exercices</a>
     <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
     <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
@@ -70,89 +47,774 @@
   </nav>
 </header>
 <div id="layout">
-  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire"></nav></details>
-  <main><p role="status">Chargement…</p></main>
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="#documentation-dalgo" class="title">Documentation d'Algo</a>
+    <a href="#installation">Installation</a>
+    <a href="#premier-programme">Premier programme</a>
+    <a href="#partager-un-programme">Partager un programme</a>
+    <a href="#le-langage" class="title">Le langage</a>
+    <a href="#structure-dun-algorithme">Structure d'un algorithme</a>
+    <a href="#variables-et-types">Variables et types</a>
+    <a href="#opérations">Opérations</a>
+    <a href="#conditions">Conditions</a>
+    <a href="#boucles">Boucles</a>
+    <a href="#fonctions-et-procédures">Fonctions et procédures</a>
+    <a href="#tableaux-et-matrices">Tableaux et matrices</a>
+    <a href="#nouveaux-types-et-enregistrements">Nouveaux types et enregistrements</a>
+    <a href="#fichiers">Fichiers</a>
+    <a href="#comprendre-une-erreur">Comprendre une erreur</a>
+    <a href="#limites-connues">Limites connues</a>
+    <a href="#les-fonctions-prédéfinies" class="title">Les fonctions prédéfinies</a>
+    <a href="#entrées-et-sorties">Entrées et sorties</a>
+    <a href="#nombres">Nombres</a>
+    <a href="#chaînes">Chaînes</a>
+    <a href="#conversions">Conversions</a>
+  </nav></details>
+  <main>
+<article id="README">
+<h1 id="documentation-dalgo">Documentation d&#39;Algo</h1>
+<p>Algo exécute les algorithmes écrits dans la syntaxe enseignée au lycée en Tunisie.</p>
+<ul>
+<li><a href="#langage">Le langage</a> : variables, conditions, boucles, fonctions, tableaux, enregistrements, fichiers</li>
+<li><a href="#fonctions">Les fonctions prédéfinies</a> : <code>Écrire</code>, <code>Lire</code>, <code>Long</code>, <code>Aléa</code>…</li>
+<li><a href="algorithmes/">Algorithmes classiques</a> : tris, recherche dichotomique, PGCD, conversions…</li>
+<li><a href="exercices/">Exercices du bac</a> : vingt exercices d&#39;examen avec leurs corrections</li>
+<li><a href="#comprendre-une-erreur">Comprendre une erreur</a></li>
+<li><a href="#limites-connues">Limites connues</a> : ce qu&#39;Algo ne sait pas encore faire</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<p><a href="https://rayenmnif.github.io/algo/web/">Le site</a> permet d&#39;écrire et d&#39;exécuter un programme sans rien installer.</p>
+<p>Pour utiliser Algo sur votre ordinateur, il faut <a href="https://www.python.org/downloads/">Python</a> 3.11 ou plus récent. Dans un terminal :</p>
+<pre><code>pip install git+https://github.com/RayenMnif/algo
+</code></pre>
+<p>N&#39;utilisez pas <code>pip install algo</code> : ce nom appartient à un autre projet.</p>
+<h2 id="premier-programme">Premier programme</h2>
+<p>Créez un fichier <code>bonjour.algo</code> :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">nom ← Lire(&quot;Votre nom : &quot;)
+Écrire(&quot;Bonjour &quot;, nom, &quot; !&quot;)
+</code></pre></figure>
+<p>Puis lancez-le :</p>
+<pre><code>algo bonjour.algo
+</code></pre>
+<p>La commande <code>algo</code> sans fichier ouvre un mode interactif : chaque ligne est exécutée dès que vous
+appuyez sur Entrée. Tapez <code>quit</code> pour en sortir.</p>
+<h2 id="partager-un-programme">Partager un programme</h2>
+<p>Sur le site, le bouton « Partager » (trois points reliés) copie un lien qui contient le programme et ses entrées. Celui qui
+l&#39;ouvre voit le programme et peut le lancer ou le modifier de son côté.</p>
+<p>Pour montrer un programme dans un cours en ligne ou un blog, mettez ce lien dans un cadre. Les élèves le lancent sans quitter
+votre page :</p>
+<pre><code class="language-html">&lt;iframe src=&quot;le lien copié&quot; width=&quot;100%&quot; height=&quot;600&quot; title=&quot;Algo&quot;&gt;&lt;/iframe&gt;
+</code></pre>
+</article>
+<article id="langage">
+<h1 id="le-langage">Le langage</h1>
+<ul>
+<li><a href="#structure-dun-algorithme">Structure d&#39;un algorithme</a></li>
+<li><a href="#variables-et-types">Variables et types</a></li>
+<li><a href="#op%C3%A9rations">Opérations</a></li>
+<li><a href="#conditions">Conditions</a></li>
+<li><a href="#boucles">Boucles</a></li>
+<li><a href="#fonctions-et-proc%C3%A9dures">Fonctions et procédures</a></li>
+<li><a href="#tableaux-et-matrices">Tableaux et matrices</a></li>
+<li><a href="#nouveaux-types-et-enregistrements">Nouveaux types et enregistrements</a></li>
+<li><a href="#fichiers">Fichiers</a></li>
+<li><a href="#comprendre-une-erreur">Comprendre une erreur</a></li>
+<li><a href="#limites-connues">Limites connues</a></li>
+</ul>
+<p>Un programme est une suite d&#39;instructions, exécutées de haut en bas. Le texte qui suit un <code>#</code> est un
+commentaire.</p>
+<p>Les mots du langage et les fonctions prédéfinies s&#39;écrivent avec ou sans majuscules, accents, <code>_</code> et
+espaces : <code>Fin Si</code>, <code>FinSi</code> et <code>fin_si</code> sont le même mot. Les noms de vos variables, eux, tiennent
+compte des majuscules : <code>N</code> et <code>n</code> sont deux variables.</p>
+<p>Certains symboles ne sont pas sur le clavier. Vous pouvez les écrire autrement :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Symbole</th>
+<th>Au clavier</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>←</td>
+<td>&lt;-</td>
+</tr>
+<tr>
+<td>≠</td>
+<td>!= ou &lt;&gt;</td>
+</tr>
+<tr>
+<td>≤</td>
+<td>&lt;=</td>
+</tr>
+<tr>
+<td>≥</td>
+<td>&gt;=</td>
+</tr>
+<tr>
+<td>∈</td>
+<td>Appartient ou Dans</td>
+</tr>
+</tbody></table>
 </div>
-<script type="module">
-  import { highlight } from "./common.js";
+<h2 id="structure-dun-algorithme">Structure d&#39;un algorithme</h2>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Algorithme Cercle
+r, surface : Réel
+Début
+    r ← 2
+    surface ← pi * r * r
+    Écrire(&quot;Surface : &quot;, Arrondi(surface))
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Surface : 13
+</code></pre></figure>
 
-  // The pages are the Markdown files of docs/, which the tests check. Titles become anchors, so two identical ones would clash.
-  const exercises = new URLSearchParams(location.search).has("exercices");
-  const PAGES = exercises ? ["exercices"] : ["README", "langage", "fonctions"];
-  const toc = document.getElementById("toc"), menu = toc.querySelector("nav"), main = document.querySelector("main");
+<p>Entre le nom et <code>Début</code>, déclarez les variables, une ligne par type. La déclaration est facultative.
+Pour un petit essai, on peut aussi écrire les instructions seules, sans <code>Algorithme</code>, <code>Début</code> ni <code>Fin</code>,
+comme dans la plupart des exemples de cette page.</p>
+<h2 id="variables-et-types">Variables et types</h2>
+<p><code>←</code> donne une valeur à une variable. Une variable qui n&#39;est pas déclarée est créée
+à la première affectation.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">age ← 17                 # entier
+moyenne ← 15.5           # réel
+nom ← &quot;Amine&quot;            # chaîne, entre &quot;...&quot; ou &#39;...&#39;
+admis ← moyenne ≥ 10     # booléen : vrai ou faux
+Écrire(nom, &quot; &quot;, age, &quot; &quot;, moyenne, &quot; &quot;, admis)
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Amine 17 15.5 vrai
+</code></pre></figure>
 
-  if (exercises) document.title = "Exercices du bac corrigés – Algo";
-  document.querySelector(`header a[href="docs.html${exercises ? "?exercices" : ""}"]`).ariaCurrent = "page";
+<p>Les types servent à déclarer les variables et les paramètres :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Entier</code></td>
+<td>nombre entier</td>
+</tr>
+<tr>
+<td><code>Réel</code></td>
+<td>nombre entier ou à virgule (écrite avec un point)</td>
+</tr>
+<tr>
+<td><code>Chaîne</code>, <code>Chaîne de caractères</code>, <code>Caractère</code></td>
+<td>texte</td>
+</tr>
+<tr>
+<td><code>Booléen</code></td>
+<td><code>vrai</code> ou <code>faux</code></td>
+</tr>
+<tr>
+<td><code>Tableau</code>, <code>Tab</code>, <code>Tableau de 100 Entier</code></td>
+<td>suite de cases</td>
+</tr>
+<tr>
+<td><code>Matrice</code>, <code>Mat</code>, <code>Tableau de 3 lignes * 4 colonnes Entier</code></td>
+<td>cases rangées en lignes et colonnes</td>
+</tr>
+<tr>
+<td><code>Texte</code></td>
+<td><a href="#fichiers">fichier</a> texte</td>
+</tr>
+<tr>
+<td><code>Fichier de Entier</code></td>
+<td><a href="#fichiers">fichier</a> de données</td>
+</tr>
+</tbody></table>
+</div>
+<p><code>nulle</code> est la valeur d&#39;une case qui n&#39;a pas encore été remplie. Une case déclarée <code>Chaîne</code> contient
+d&#39;abord la chaîne vide <code>&quot;&quot;</code>. <code>pi</code> est prédéfinie.</p>
+<h2 id="opérations">Opérations</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Opération</th>
+<th>Sens</th>
+<th>Exemple</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>+</code> <code>-</code> <code>*</code></td>
+<td>addition, soustraction, multiplication</td>
+<td><code>2 + 3 * 4</code></td>
+<td><code>14</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>division réelle</td>
+<td><code>7 / 2</code></td>
+<td><code>3.5</code></td>
+</tr>
+<tr>
+<td><code>Div</code></td>
+<td>quotient entier</td>
+<td><code>7 Div 2</code></td>
+<td><code>3</code></td>
+</tr>
+<tr>
+<td><code>Mod</code></td>
+<td>reste de la division</td>
+<td><code>7 Mod 2</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>^</code> ou <code>**</code></td>
+<td>puissance</td>
+<td><code>2 ^ 10</code></td>
+<td><code>1024</code></td>
+</tr>
+<tr>
+<td><code>+</code> entre chaînes</td>
+<td>concaténation</td>
+<td><code>&quot;ab&quot; + &quot;cd&quot;</code></td>
+<td><code>abcd</code></td>
+</tr>
+<tr>
+<td><code>=</code> <code>≠</code></td>
+<td>égal, différent</td>
+<td><code>3 ≠ 4</code></td>
+<td><code>vrai</code></td>
+</tr>
+<tr>
+<td><code>&lt;</code> <code>≤</code> <code>&gt;</code> <code>≥</code></td>
+<td>comparaison de deux nombres ou de deux chaînes</td>
+<td><code>3 ≥ 4</code></td>
+<td><code>faux</code></td>
+</tr>
+<tr>
+<td><code>∈</code></td>
+<td>appartient à un intervalle ou à un ensemble</td>
+<td><code>3 ∈ [1..9]</code></td>
+<td><code>vrai</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>&quot;b&quot; ∈ {&quot;a&quot;, &quot;c&quot;}</code></td>
+<td><code>faux</code></td>
+</tr>
+<tr>
+<td><code>Et</code> <code>Ou</code></td>
+<td>et, ou logiques</td>
+<td><code>3 &gt; 1 Et 3 &lt; 2</code></td>
+<td><code>faux</code></td>
+</tr>
+<tr>
+<td><code>Non</code></td>
+<td>contraire</td>
+<td><code>Non (3 &gt; 1)</code></td>
+<td><code>faux</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><code>^</code> passe en premier : <code>-2 ^ 2</code> vaut <code>-4</code>. <code>*</code>, <code>/</code>, <code>Div</code> et <code>Mod</code> passent avant <code>+</code> et <code>-</code>, puis viennent les comparaisons, puis <code>Non</code>, puis <code>Et</code>, puis <code>Ou</code>.
+Les parenthèses changent cet ordre.</p>
+<p>On ne peut pas ajouter un nombre à une chaîne. Utilisez <code>Convch</code>, ou donnez plusieurs valeurs à <code>Écrire</code> :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">age ← 17
+Écrire(&quot;Age : &quot; + Convch(age))
+Écrire(&quot;Age : &quot;, age)
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Age : 17
+Age : 17
+</code></pre></figure>
 
-  function element(tag, props, ...children) {
-    const node = Object.assign(document.createElement(tag), props);
-    node.append(...children);
-    return node;
-  }
+<h2 id="conditions">Conditions</h2>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">note ← 13
+Si note ≥ 16 Alors
+    Écrire(&quot;Très bien&quot;)
+Sinon Si note ≥ 10 Alors
+    Écrire(&quot;Admis&quot;)
+Sinon
+    Écrire(&quot;Refusé&quot;)
+Fin Si
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Admis
+</code></pre></figure>
 
-  function article(name, html) {
-    const page = element("article", { id: name, innerHTML: html });
-    for (const title of page.querySelectorAll("h1, h2, h3")) {
-      // same anchors as GitHub
-      title.id = title.textContent.toLowerCase().replace(/[^\p{L}\d_ -]/gu, "").replaceAll(" ", "-");
-      if (title.tagName !== "H3") {
-        menu.append(element("a", { href: `#${title.id}`, className: title.tagName === "H1" ? "title" : "" }, title.textContent));
-      }
-    }
-    // "langage.md#boucles" and "langage.md" are on this page, or on the other one
-    for (const link of page.querySelectorAll("a[href]")) {
-      link.setAttribute("href", link.getAttribute("href").replace(/^(\w+)\.md(#.*)?$/, (_, file, anchor) =>
-        (PAGES.includes(file) ? "" : file === "exercices" ? "docs.html?exercices" : "docs.html") + (anchor ?? `#${file}`)));
-    }
-    for (const table of page.querySelectorAll("table")) {
-      const box = element("div", { className: "table" });
-      table.replaceWith(box);
-      box.append(table);
-    }
-    for (const code of page.querySelectorAll("pre > .language-algo")) {
-      const program = code.parentElement, result = program.nextElementSibling, figure = element("figure");
-      const text = code.textContent.trimEnd();
-      const editor = `./#${new URLSearchParams({ code: text, entrees: "" })}`;
-      code.replaceChildren(...highlight(text));
-      program.replaceWith(figure);
-      figure.append(element("div", { className: "bar" }, "Programme", element("a", { href: editor, target: "_blank" }, "Essayer")), program);
-      if (result?.querySelector(".language-text")) figure.append(element("div", { className: "bar" }, "Résultat"), result);
-    }
-    for (const code of page.querySelectorAll(".language-text")) code.classList.toggle("error", code.textContent.startsWith("Erreur"));
-    return page;
-  }
+<p><code>Sinon Si</code> et <code>Sinon</code> sont facultatifs. On peut écrire plusieurs <code>Sinon Si</code>.</p>
+<p>La condition est une comparaison ou toute autre expression qui vaut <code>vrai</code> ou <code>faux</code> :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">texte ← &quot;12&quot;
+Si Estnum(texte) Alors
+    Écrire(Valeur(texte) * 2)
+Fin Si
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">24
+</code></pre></figure>
 
-  function markCurrent() {
-    const titles = [...main.querySelectorAll("h1, h2")];
-    const current = titles.findLast((title) => title.getBoundingClientRect().top < 100) ?? titles[0];
-    for (const link of menu.children) link.ariaCurrent = decodeURIComponent(link.hash) === `#${current.id}` ? "true" : null;
-  }
+<p>Avec <code>Et</code> et <code>Ou</code>, la partie droite n&#39;est pas calculée quand la partie gauche suffit.</p>
+<h3 id="selon">Selon</h3>
+<p><code>Selon</code> compare une valeur à plusieurs cas. Un cas contient une valeur, une liste ou un intervalle.
+Seul le premier cas qui convient est exécuté. <code>Sinon</code>, qu&#39;on peut aussi écrire <code>Autres :</code>, est facultatif. Écrivez chaque cas sur sa propre ligne.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">mois ← 7
+Selon mois
+    2 : Écrire(&quot;28 ou 29 jours&quot;)
+    4, 6, 9, 11 : Écrire(&quot;30 jours&quot;)
+    1 .. 12 : Écrire(&quot;31 jours&quot;)
+    Sinon Écrire(&quot;Mois invalide&quot;)
+Fin Selon
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">31 jours
+</code></pre></figure>
 
-  // The menu is always open on a wide screen, and folds after each choice on a phone.
-  const wide = matchMedia("(min-width: 56rem)");
-  wide.onchange = () => { toc.open = wide.matches; };
-  wide.onchange();
-  menu.onclick = wide.onchange;
+<h2 id="boucles">Boucles</h2>
+<h3 id="pour">Pour</h3>
+<p>À utiliser quand le nombre de répétitions est connu. Les deux bornes sont comprises. Le pas s&#39;écrit
+<code>Pas -5</code>, <code>Pas = -5</code> ou <code>(Pas = -5)</code>.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Pour i de 1 à 3 Faire
+    Écrire(i)
+Fin Pour
 
-  try {
-    const [{ marked }, ...texts] = await Promise.all([
-      import("https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.esm.js"),
-      ...PAGES.map(async (name) => {
-        const response = await fetch(`../docs/${name}.md`);
-        if (!response.ok) throw new Error(`${name}.md : ${response.status}`);
-        return response.text();
-      }),
-    ]);
-    main.replaceChildren(...PAGES.map((name, i) => article(name, marked.parse(texts[i]))));
-    // The browser looked for the section of the address before it existed.
-    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
-    document.onscroll = markCurrent;
-    markCurrent();
-  } catch (error) {
-    console.error(error);
-    main.replaceChildren(element("p", { role: "status" }, "Le chargement a échoué. Vérifiez la connexion puis rechargez la page, ou lisez la ",
-      element("a", { href: "https://github.com/RayenMnif/algo/blob/main/docs/README.md" }, "documentation sur GitHub"), "."));
-  }
-</script>
+Pour i de 10 à 0 Pas -5 Faire
+    Écrire(i)
+Fin Pour
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">1
+2
+3
+10
+5
+0
+</code></pre></figure>
+
+<h3 id="tant-que">Tant que</h3>
+<p>La condition est testée avant chaque tour. La boucle peut donc ne jamais s&#39;exécuter.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">n ← 20
+Tant que n &gt; 1 Faire
+    n ← n Div 2
+    Écrire(n)
+Fin Tant que
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">10
+5
+2
+1
+</code></pre></figure>
+
+<h3 id="répéter">Répéter</h3>
+<p>La condition est testée après chaque tour. La boucle s&#39;exécute donc au moins une fois. C&#39;est la boucle
+habituelle pour contrôler une saisie :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Répéter
+    Écrire(&quot;Donner n (entre 1 et 9) : &quot;)
+    Lire(n)
+Jusqu&#39;à n ∈ [1..9]
+</code></pre></figure>
+<h2 id="fonctions-et-procédures">Fonctions et procédures</h2>
+<p>Une fonction renvoie un résultat avec <code>Retourner</code>. Le type du résultat s&#39;écrit après les paramètres.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Fonction maximum(a, b : Entier) : Entier
+Début
+    Si a &gt; b Alors
+        Retourner a
+    Fin Si
+    Retourner b
+Fin
+
+Écrire(maximum(4, 9))
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">9
+</code></pre></figure>
+
+<p>Une procédure effectue une action et ne renvoie rien.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Procédure saluer(nom : Chaîne)
+Début
+    Écrire(&quot;Bonjour &quot;, nom)
+Fin
+
+saluer(&quot;Amine&quot;)
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Bonjour Amine
+</code></pre></figure>
+
+<p>Les fonctions et les procédures s&#39;écrivent avant ou après l&#39;algorithme principal. Elles peuvent
+s&#39;appeler elles-mêmes (récursivité). Leurs variables locales se déclarent avant <code>Début</code>.</p>
+<h3 id="passage-par-valeur-et-par-adresse">Passage par valeur et par adresse</h3>
+<p>Une fonction travaille sur une copie de ses paramètres : elle ne change pas les variables de celui qui
+l&#39;appelle. Ajoutez <code>@</code> devant chaque paramètre dont la valeur finale doit être rendue :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Procédure permuter(@a : Entier, @b : Entier)
+Début
+    temp ← a
+    a ← b
+    b ← temp
+Fin
+
+x ← 1
+y ← 2
+permuter(x, y)
+Écrire(x, &quot; &quot;, y)
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">2 1
+</code></pre></figure>
+
+<p>Les cases d&#39;un tableau ou d&#39;une matrice sont toujours partagées : <code>@</code> n&#39;est pas nécessaire. Un
+enregistrement est copié, comme un nombre.</p>
+<h2 id="tableaux-et-matrices">Tableaux et matrices</h2>
+<p>La première case porte le numéro 0. <code>T[i]</code> désigne une case d&#39;un tableau, et <code>M[i, j]</code> la case de la
+ligne <code>i</code> et de la colonne <code>j</code> d&#39;une matrice.</p>
+<p>Un tableau est créé par sa déclaration, ou quand on le donne pour la première fois à une fonction ou à
+une procédure qui attend un <code>Tableau</code>. Il s&#39;agrandit tout seul.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Procédure remplir(T : Tableau, n : Entier)
+Début
+    Pour i de 0 à n - 1 Faire
+        T[i] ← i * i
+    Fin Pour
+Fin
+
+Procédure afficher(T : Tableau, n : Entier)
+Début
+    Pour i de 0 à n - 1 Faire
+        Écrire(&quot;T[&quot;, i, &quot;] = &quot;, T[i])
+    Fin Pour
+Fin
+
+remplir(carres, 3)
+afficher(carres, 3)
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">T[0] = 0
+T[1] = 1
+T[2] = 4
+</code></pre></figure>
+
+<p>Une matrice s&#39;utilise de la même façon :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Procédure identite(M : Matrice, n : Entier)
+Début
+    Pour i de 0 à n - 1 Faire
+        Pour j de 0 à n - 1 Faire
+            Si i = j Alors
+                M[i, j] ← 1
+            Sinon
+                M[i, j] ← 0
+            Fin Si
+        Fin Pour
+    Fin Pour
+Fin
+
+identite(M, 2)
+Écrire(M)
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">[[1, 0], [0, 1]]
+</code></pre></figure>
+
+<p><code>ch[i]</code> désigne de la même façon un caractère d&#39;une chaîne, mais on ne peut pas le modifier.</p>
+<h2 id="nouveaux-types-et-enregistrements">Nouveaux types et enregistrements</h2>
+<p>Les nouveaux types se définissent avec <code>=</code>, avant leur première utilisation. Un enregistrement regroupe
+plusieurs valeurs, ses champs : <code>e.nom</code> désigne le champ <code>nom</code> de <code>e</code>.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Eleve = Enregistrement
+    nom : Chaîne
+    moyenne : Réel
+Fin
+Tab = Tableau de 30 Eleve
+
+Algorithme Classe
+T : Tab
+Début
+    T[0].nom ← &quot;Amine&quot;
+    T[0].moyenne ← 12.5
+    T[1] ← T[0]
+    T[1].nom ← &quot;Ines&quot;
+    Écrire(T[0].nom, &quot; et &quot;, T[1].nom, &quot; : &quot;, T[1].moyenne)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Amine et Ines : 12.5
+</code></pre></figure>
+
+<p><code>T[1] ← T[0]</code> copie l&#39;enregistrement : changer l&#39;un ne change pas l&#39;autre. On ne peut pas afficher un
+enregistrement entier, seulement ses champs.</p>
+<h2 id="fichiers">Fichiers</h2>
+<p>Un fichier s&#39;utilise en trois temps : <code>Ouvrir</code>, lire ou écrire, puis <code>Fermer</code>. Le mode indique ce qu&#39;on
+va faire :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Fichier texte (<code>Texte</code>)</th>
+<th>Fichier de données (<code>Fichier de …</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>lire</td>
+<td><strong>&quot;r&quot;</strong></td>
+<td><strong>&quot;rb&quot;</strong></td>
+</tr>
+<tr>
+<td>écrire, en effaçant l&#39;ancien contenu</td>
+<td><strong>&quot;w&quot;</strong></td>
+<td><strong>&quot;wb&quot;</strong></td>
+</tr>
+<tr>
+<td>ajouter à la fin</td>
+<td><strong>&quot;a&quot;</strong></td>
+<td><strong>&quot;ab&quot;</strong></td>
+</tr>
+</tbody></table>
+</div>
+<p>Un fichier texte contient des lignes :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Algorithme Noms
+F : Texte
+ligne : Chaîne
+Début
+    Ouvrir(&quot;Noms.txt&quot;, F, &quot;w&quot;)
+    Écrire_nl(F, &quot;Amine&quot;)
+    Écrire_nl(F, &quot;Ines&quot;)
+    Fermer(F)
+
+    Ouvrir(&quot;Noms.txt&quot;, F, &quot;r&quot;)
+    Tant que Non Fin_fichier(F) Faire
+        Lire_ligne(F, ligne)
+        Écrire(ligne)
+    Fin Tant que
+    Fermer(F)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Amine
+Ines
+</code></pre></figure>
+
+<p>Un fichier de données contient des valeurs du même type, souvent des enregistrements. <code>Écrire(F, e)</code> en
+ajoute une et <code>Lire(F, e)</code> lit la suivante :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">F_notes = Fichier de Réel
+
+Algorithme Notes
+F : F_notes
+note, somme : Réel
+Début
+    Ouvrir(&quot;Notes.dat&quot;, F, &quot;wb&quot;)
+    Écrire(F, 12.5)
+    Écrire(F, 15.0)
+    Fermer(F)
+
+    somme ← 0
+    Ouvrir(&quot;Notes.dat&quot;, F, &quot;rb&quot;)
+    Tant que Non Fin_fichier(F) Faire
+        Lire(F, note)
+        somme ← somme + note
+    Fin Tant que
+    Fermer(F)
+    Écrire(somme)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">27.5
+</code></pre></figure>
+
+<p>Le fichier est toujours dans le dossier courant : le dossier écrit dans le chemin est ignoré, et
+<code>&quot;D:\Bac\Notes.dat&quot;</code> désigne <code>Notes.dat</code>. Sur le site, les fichiers sont perdus quand la page est
+rechargée ou quand on clique sur « Arrêter ».</p>
+<h2 id="comprendre-une-erreur">Comprendre une erreur</h2>
+<p>Algo s&#39;arrête à la première erreur. Il donne la ligne, le problème et, si possible, la solution :</p>
+<pre><code class="language-text error">Erreur à la ligne 2 : la variable &#39;moyene&#39; n&#39;existe pas, vouliez-vous dire &#39;moyenne&#39; ?
+
+    2 | Écrire(moyene)
+</code></pre>
+<p>Quand un bloc n&#39;est pas fermé, la ligne indiquée est celle où il commence. Si la ligne indiquée vous
+semble juste, regardez aussi la fin de la ligne précédente.</p>
+<h2 id="limites-connues">Limites connues</h2>
+<ul>
+<li>L&#39;indice d&#39;une case ne peut pas dépasser 1000000.</li>
+<li>Le type et la taille déclarés ne sont pas contrôlés : ils donnent seulement la valeur de départ.</li>
+<li>Une fonction ne peut pas s&#39;appeler elle-même trop de fois de suite : de 150 à 500 appels imbriqués sur le
+site selon la fonction, de 500 à 1600 sur un ordinateur. Pour aller plus loin, utilisez une boucle.</li>
+<li>Une chaîne ne peut pas continuer sur la ligne suivante.</li>
+<li>Dans le mode interactif, un nouveau type ne sert que sur la ligne où il est défini.</li>
+<li>Un fichier de données créé par Algo n&#39;est pas lisible par Python avec <code>pickle</code>, et inversement.</li>
+</ul>
+</article>
+<article id="fonctions">
+<h1 id="les-fonctions-prédéfinies">Les fonctions prédéfinies</h1>
+<h2 id="entrées-et-sorties">Entrées et sorties</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Appel</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Écrire(a, b, …)</code></td>
+<td>affiche les valeurs à la suite, sans espace entre elles, puis passe à la ligne</td>
+</tr>
+<tr>
+<td><code>Écrire_nl(a, b, …)</code></td>
+<td>comme <code>Écrire</code>, puis saute une ligne de plus</td>
+</tr>
+<tr>
+<td><code>Lire(x)</code>, <code>Lire(T[i])</code>, <code>Lire(M[i, j])</code></td>
+<td>attend une ligne tapée au clavier et la range dans la variable ou la case</td>
+</tr>
+<tr>
+<td><code>x ← Lire(&quot;message&quot;)</code></td>
+<td>affiche le message, puis attend une ligne et la renvoie</td>
+</tr>
+</tbody></table>
+</div>
+<p>Avec un <a href="#fichiers">fichier</a> <code>F</code> :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Appel</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ouvrir(&quot;Notes.txt&quot;, F, &quot;r&quot;)</code></td>
+<td>ouvre le fichier dans le mode indiqué</td>
+</tr>
+<tr>
+<td><code>Fermer(F)</code></td>
+<td>ferme le fichier</td>
+</tr>
+<tr>
+<td><code>Fin_fichier(F)</code></td>
+<td><code>vrai</code> s&#39;il n&#39;y a plus rien à lire</td>
+</tr>
+<tr>
+<td><code>Écrire(F, a, b, …)</code></td>
+<td>fichier texte : écrit les valeurs à la suite, sans passer à la ligne ; fichier de données : ajoute les valeurs</td>
+</tr>
+<tr>
+<td><code>Écrire_nl(F, a, b, …)</code></td>
+<td>fichier texte : écrit les valeurs, puis passe à la ligne</td>
+</tr>
+<tr>
+<td><code>Lire_ligne(F, ch)</code></td>
+<td>fichier texte : lit la ligne suivante</td>
+</tr>
+<tr>
+<td><code>Lire(F, x)</code></td>
+<td>fichier de données : lit la valeur suivante ; fichier texte : lit tout le reste</td>
+</tr>
+</tbody></table>
+</div>
+<p><code>Lire(x)</code> range un nombre si la ligne tapée est un nombre, et une chaîne sinon. Si <code>x</code> est déclarée
+<code>Chaîne</code>, elle reste une chaîne :</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Lire(n)
+Écrire(&quot;Le double est &quot;, n * 2)
+</code></pre></figure>
+<p><code>Lire(&quot;message&quot;)</code> renvoie toujours une chaîne. Pour calculer, convertissez-la avec <code>Valeur</code>.</p>
+<h2 id="nombres">Nombres</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Appel</th>
+<th>Résultat</th>
+<th>Exemple</th>
+<th>Donne</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Abs(x)</code></td>
+<td>valeur absolue</td>
+<td><code>Abs(-5)</code></td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>Ent(x)</code></td>
+<td>partie entière (les décimales sont supprimées)</td>
+<td><code>Ent(4.7)</code></td>
+<td><code>4</code></td>
+</tr>
+<tr>
+<td><code>Arrondi(x)</code></td>
+<td>entier le plus proche</td>
+<td><code>Arrondi(4.7)</code></td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>RacineCarré(x)</code>, <code>Racine_carrée(x)</code></td>
+<td>racine carrée, toujours réelle</td>
+<td><code>RacineCarré(16)</code></td>
+<td><code>4.0</code></td>
+</tr>
+<tr>
+<td><code>Ln(x)</code></td>
+<td>logarithme népérien</td>
+<td><code>Ln(1)</code></td>
+<td><code>0.0</code></td>
+</tr>
+<tr>
+<td><code>Aléa(a, b)</code></td>
+<td>entier au hasard entre <code>a</code> et <code>b</code> compris</td>
+<td><code>Aléa(1, 6)</code></td>
+<td>de <code>1</code> à <code>6</code></td>
+</tr>
+</tbody></table>
+</div>
+<p>Quand <code>x</code> est exactement au milieu, <code>Arrondi</code> choisit l&#39;entier pair : <code>Arrondi(2.5)</code> donne <code>2</code> et
+<code>Arrondi(3.5)</code> donne <code>4</code>.</p>
+<h2 id="chaînes">Chaînes</h2>
+<p>Le premier caractère porte le numéro 0.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Appel</th>
+<th>Résultat</th>
+<th>Exemple</th>
+<th>Donne</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Long(ch)</code></td>
+<td>nombre de caractères</td>
+<td><code>Long(&quot;Hello&quot;)</code></td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>Majus(ch)</code></td>
+<td>chaîne en majuscules</td>
+<td><code>Majus(&quot;algo&quot;)</code></td>
+<td><code>ALGO</code></td>
+</tr>
+<tr>
+<td><code>Pos(ch1, ch2)</code></td>
+<td>position de <code>ch1</code> dans <code>ch2</code>, ou <code>-1</code></td>
+<td><code>Pos(&quot;lo&quot;, &quot;Hello&quot;)</code></td>
+<td><code>3</code></td>
+</tr>
+<tr>
+<td><code>Sous_chaine(ch, d, f)</code></td>
+<td>caractères de <code>d</code> à <code>f - 1</code></td>
+<td><code>Sous_chaine(&quot;Hello&quot;, 0, 2)</code></td>
+<td><code>He</code></td>
+</tr>
+<tr>
+<td><code>Effacer(ch, d, f)</code></td>
+<td><code>ch</code> sans les caractères de <code>d</code> à <code>f - 1</code></td>
+<td><code>Effacer(&quot;Hello&quot;, 0, 2)</code></td>
+<td><code>llo</code></td>
+</tr>
+</tbody></table>
+</div>
+<p>Pour <code>Sous_chaine</code> et <code>Effacer</code>, il faut <code>0 ≤ d ≤ f</code>. Si <code>f</code> dépasse <code>Long(ch)</code>, ils s&#39;arrêtent à la fin de
+la chaîne. <code>Effacer</code> et <code>Majus</code> ne changent pas la chaîne de départ : ils en renvoient une nouvelle.</p>
+<h2 id="conversions">Conversions</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Appel</th>
+<th>Résultat</th>
+<th>Exemple</th>
+<th>Donne</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Ord(c)</code></td>
+<td>code du caractère</td>
+<td><code>Ord(&quot;A&quot;)</code></td>
+<td><code>65</code></td>
+</tr>
+<tr>
+<td><code>Chr(n)</code></td>
+<td>caractère qui a le code <code>n</code></td>
+<td><code>Chr(66)</code></td>
+<td><code>B</code></td>
+</tr>
+<tr>
+<td><code>Convch(x)</code></td>
+<td>le nombre sous forme de chaîne</td>
+<td><code>Convch(12)</code></td>
+<td><code>12</code></td>
+</tr>
+<tr>
+<td><code>Valeur(ch)</code></td>
+<td>la chaîne sous forme de nombre</td>
+<td><code>Valeur(&quot;3.5&quot;)</code></td>
+<td><code>3.5</code></td>
+</tr>
+<tr>
+<td><code>Estnum(ch)</code></td>
+<td><code>vrai</code> si <code>Valeur(ch)</code> est possible</td>
+<td><code>Estnum(&quot;abc&quot;)</code></td>
+<td><code>faux</code></td>
+</tr>
+</tbody></table>
+</div>
+</article>
+</main>
+</div>
 </body>
 </html>

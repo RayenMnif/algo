@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lignes et colonnes symétriques : exercice corrigé, bac informatique 2016 | Algo</title>
+<meta name="description" content="Bac 2016, session de contrôle, exercice 5 (5,25 points) : matrice de lettres, palindromes, fichier texte. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/lignes-et-colonnes-symetriques.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Lignes et colonnes symétriques : exercice corrigé, bac informatique 2016 | Algo">
+<meta property="og:description" content="Bac 2016, session de contrôle, exercice 5 (5,25 points) : matrice de lettres, palindromes, fichier texte. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/lignes-et-colonnes-symetriques.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Lignes et colonnes symétriques"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html" aria-current="page">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Lignes et colonnes symétriques</h1>
+<p>Bac 2016, session de contrôle, exercice 5 (5,25 points) :
+<a href="http://www.bacweb.tn/bac/2016/controle/informatique/algorithme.pdf">sujet</a></p>
+<p>Une ligne ou une colonne d&#39;une matrice de lettres est symétrique si ses lettres forment un palindrome, un mot
+qui se lit de la même façon dans les deux sens. Écrivez la procédure <code>L_C_Sym(M, N, @F)</code> qui crée le fichier
+« Symetrie.txt » avec quatre lignes : les lignes symétriques de <code>M</code> séparées par <code>*</code>, leur nombre, les colonnes
+symétriques séparées par <code>*</code>, puis leur nombre.</p>
+<p>Dans cette matrice, deux lignes et une colonne sont symétriques :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0</strong></td>
+<td>G</td>
+<td>B</td>
+<td>E</td>
+<td>B</td>
+<td>G</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>N</td>
+<td>A</td>
+<td>R</td>
+<td>O</td>
+<td>U</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>E</td>
+<td>I</td>
+<td>M</td>
+<td>L</td>
+<td>C</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>M</td>
+<td>A</td>
+<td>L</td>
+<td>A</td>
+<td>M</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>O</td>
+<td>B</td>
+<td>E</td>
+<td>W</td>
+<td>G</td>
+</tr>
+</tbody></table>
+</div>
+<details>
+<summary>Correction</summary><p>Le travail est le même pour les lignes et pour les colonnes ; seule change la façon de lire le mot. On
+l&#39;écrit donc une seule fois, dans <code>Traiter</code>, avec un booléen qui dit s&#39;il faut lire une ligne ou une colonne.</p>
+<p>Le séparateur se place <strong>avant</strong> chaque mot, sauf le premier. Ainsi, il n&#39;y a pas de <code>*</code> en trop à la fin.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Mat = Tableau de 15 lignes * 15 colonnes Caractère
+
+Fonction Palindrome(ch : Chaîne) : Booléen
+i : Entier
+Début
+    Pour i de 0 à Long(ch) Div 2 - 1 Faire
+        Si ch[i] ≠ ch[Long(ch) - 1 - i] Alors
+            Retourner faux
+        Fin Si
+    Fin Pour
+    Retourner vrai
+Fin
+
+Fonction Mot(M : Mat, N : Entier, i : Entier, en_ligne : Booléen) : Chaîne
+ch : Chaîne
+j : Entier
+Début
+    ch ← &quot;&quot;
+    Pour j de 0 à N - 1 Faire
+        Si en_ligne Alors
+            ch ← ch + M[i, j]
+        Sinon
+            ch ← ch + M[j, i]
+        Fin Si
+    Fin Pour
+    Retourner ch
+Fin
+
+Procédure Traiter(M : Mat, N : Entier, en_ligne : Booléen, @F : Texte)
+res, ch : Chaîne
+i, nb : Entier
+Début
+    res ← &quot;&quot;
+    nb ← 0
+    Pour i de 0 à N - 1 Faire
+        ch ← Mot(M, N, i, en_ligne)
+        Si Palindrome(ch) Alors
+            Si nb &gt; 0 Alors
+                res ← res + &quot;*&quot;
+            Fin Si
+            res ← res + ch
+            nb ← nb + 1
+        Fin Si
+    Fin Pour
+    Écrire_nl(F, res)
+    Écrire_nl(F, nb)
+Fin
+
+Procédure L_C_Sym(M : Mat, N : Entier, @F : Texte)
+Début
+    Ouvrir(&quot;Symetrie.txt&quot;, F, &quot;w&quot;)
+    Traiter(M, N, vrai, F)
+    Traiter(M, N, faux, F)
+    Fermer(F)
+Fin
+
+Algorithme Symetries
+M : Mat
+F : Texte
+lettres, ligne : Chaîne
+i, j : Entier
+Début
+    lettres ← &quot;GBEBG&quot; + &quot;NAROU&quot; + &quot;EIMLC&quot; + &quot;MALAM&quot; + &quot;OBEWG&quot;
+    Pour i de 0 à 4 Faire
+        Pour j de 0 à 4 Faire
+            M[i, j] ← lettres[5 * i + j]
+        Fin Pour
+    Fin Pour
+    L_C_Sym(M, 5, F)
+
+    Ouvrir(&quot;Symetrie.txt&quot;, F, &quot;r&quot;)
+    Tant que Non Fin_fichier(F) Faire
+        Lire_ligne(F, ligne)
+        Écrire(ligne)
+    Fin Tant que
+    Fermer(F)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">GBEBG*MALAM
+2
+BAIAB
+1
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="verifier-des-rib.html">Vérifier des RIB</a></p>
+</main>
+</div>
+</body>
+</html>

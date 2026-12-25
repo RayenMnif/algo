@@ -1,0 +1,45 @@
+/* The pages written by build.mjs. */
+#toc { background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1; max-height: 100dvh; overflow: auto; }
+#toc summary { padding: .75rem 1.25rem; font-weight: 600; cursor: pointer; }
+#toc nav { padding: 0 1.25rem 1rem; }
+#toc a { display: block; padding: .25rem .75rem; border-left: 2px solid var(--border); color: var(--muted); text-decoration: none; }
+#toc a:hover { color: var(--text); }
+#toc a.title { margin-top: 1rem; padding-left: 0; border: 0; color: var(--text); font-weight: 600; }
+#toc a[aria-current] { border-color: var(--keyword); color: var(--keyword); }
+
+main { min-width: 0; max-width: 50rem; padding: 0 1.25rem 4rem; font-size: 1rem; line-height: 1.65; }
+/* On docs.html, the space at the end lets the last sections reach the top of the window. */
+main:has(article + article) { padding-bottom: 60vh; }
+article + article { margin-top: 4rem; border-top: 1px solid var(--border); }
+h1, h2, h3 { line-height: 1.25; scroll-margin-top: 4rem; text-wrap: balance; }
+h1 { margin: 2.5rem 0 1rem; font-size: 2rem; }
+h2 { margin: 3rem 0 .75rem; font-size: 1.5rem; }
+h3 { margin: 2rem 0 .5rem; font-size: 1.125rem; }
+#langage h1 + ul { display: none; } /* the list of sections is already in the menu */
+main a { color: var(--keyword); }
+main p { margin: 1rem 0; }
+main .crumb { margin: 2rem 0 -2rem; font-size: .9375rem; }
+main .next { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+li { margin: .25rem 0; }
+pre, code { font-family: ui-monospace, monospace; }
+:not(pre) > code { overflow-wrap: anywhere; padding: .125rem .3rem; border-radius: 4px; background: var(--bar); font-size: .875em; }
+pre { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; font-size: .9375rem; line-height: 1.6; tab-size: 4; }
+main > article > pre, figure { margin: 1rem 0; border: 1px solid var(--border); border-radius: 6px; }
+figure { overflow: hidden; }
+.bar { min-height: 0; padding-block: .375rem; font-size: .875rem; font-weight: 600; }
+pre + .bar { border-top: 1px solid var(--border); }
+.bar a { margin-left: auto; padding: .125rem 0; }
+main summary { width: fit-content; padding: .5rem 1rem; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; cursor: pointer; }
+main summary:hover { border-color: var(--muted); }
+.table { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; }
+th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: var(--bar); font-size: .875rem; }
+
+@media (min-width: 56rem) {
+  #layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); align-items: start; }
+  #toc { height: 100dvh; border: 0; border-right: 1px solid var(--border); }
+  #toc summary { display: none; }
+  main { padding-inline: 3rem; }
+  h1, h2, h3 { scroll-margin-top: 1.5rem; }
+}

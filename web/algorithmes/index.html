@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithmes classiques en pseudo-code : tris, recherche, PGCD | Algo</title>
+<meta name="description" content="Tri par sélection, à bulles, par insertion, Shell, recherche dichotomique, PGCD, nombres premiers, bases : les algorithmes du programme tunisien, expliqués et à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/algorithmes/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Algorithmes classiques en pseudo-code : tris, recherche, PGCD | Algo">
+<meta property="og:description" content="Tri par sélection, à bulles, par insertion, Shell, recherche dichotomique, PGCD, nombres premiers, bases : les algorithmes du programme tunisien, expliqués et à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/algorithmes/">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html" class="extra">Documentation</a>
+    <a href="../algorithmes/" aria-current="page">Algorithmes</a>
+    <a href="../exercices/">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title" aria-current="page">Algorithmes classiques</a>
+    <a href="tri-par-selection.html">Tri par sélection</a>
+    <a href="tri-a-bulles.html">Tri à bulles</a>
+    <a href="tri-par-insertion.html">Tri par insertion</a>
+    <a href="tri-shell.html">Tri Shell</a>
+    <a href="recherche-dichotomique.html">Recherche dichotomique</a>
+    <a href="pgcd-et-ppcm.html">PGCD et PPCM</a>
+    <a href="nombres-premiers.html">Nombres premiers</a>
+    <a href="conversion-entre-bases.html">Conversion entre bases</a>
+    <a href="combinaisons-et-arrangements.html">Combinaisons et arrangements</a>
+    <a href="resoudre-fx-0.html">Résoudre f(x) = 0</a>
+    <a href="point-fixe.html">Point fixe</a>
+    <a href="aire-sous-une-courbe.html">Aire sous une courbe</a>
+  </nav></details>
+  <main>
+<article>
+<h1 id="algorithmes-classiques">Algorithmes classiques</h1>
+<p>Les algorithmes étudiés en section Sciences de l&#39;informatique, écrits comme au lycée tunisien. Chaque
+programme est complet : lancez-le, changez les valeurs et regardez ce qui se passe. Les tris affichent le tableau
+après chaque étape, comme dans une exécution à la main.</p>
+<p>Les cases sont numérotées à partir de 0. Pour vous entraîner ensuite sur de vrais sujets, il y a les
+<a href="../exercices/">exercices du bac</a>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Algorithme</th>
+<th>Idée</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../algorithmes/tri-par-selection.html">Tri par sélection</a></td>
+<td>placer le plus petit, puis recommencer</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/tri-a-bulles.html">Tri à bulles</a></td>
+<td>permuter les voisins mal rangés</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/tri-par-insertion.html">Tri par insertion</a></td>
+<td>insérer chaque case parmi les précédentes</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/tri-shell.html">Tri Shell</a></td>
+<td>trier par insertion avec un pas qui diminue</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/recherche-dichotomique.html">Recherche dichotomique</a></td>
+<td>couper en deux un tableau trié</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/pgcd-et-ppcm.html">PGCD et PPCM</a></td>
+<td>remplacer (a, b) par (b, a Mod b)</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/nombres-premiers.html">Nombres premiers</a></td>
+<td>essayer les diviseurs jusqu&#39;à la racine carrée</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/conversion-entre-bases.html">Conversion entre bases</a></td>
+<td>divisions successives, puis multiplications</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/combinaisons-et-arrangements.html">Combinaisons et arrangements</a></td>
+<td>un produit plutôt que trois factorielles</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/resoudre-fx-0.html">Résoudre f(x) = 0</a></td>
+<td>couper en deux un intervalle où f change de signe</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/point-fixe.html">Point fixe</a></td>
+<td>répéter x ← f(x)</td>
+</tr>
+<tr>
+<td><a href="../algorithmes/aire-sous-une-courbe.html">Aire sous une courbe</a></td>
+<td>additionner des rectangles ou des trapèzes</td>
+</tr>
+</tbody></table>
+</div>
+</article>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplication d'Ibn Al Banna : exercice corrigé, bac informatique 2018 | Algo</title>
+<meta name="description" content="Bac 2018, session principale, problème (10 points) : diagonales d'une matrice, retenues. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/multiplication-dibn-al-banna.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Multiplication d'Ibn Al Banna : exercice corrigé, bac informatique 2018 | Algo">
+<meta property="og:description" content="Bac 2018, session principale, problème (10 points) : diagonales d'une matrice, retenues. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/multiplication-dibn-al-banna.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Multiplication d'Ibn Al Banna"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html" aria-current="page">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Multiplication d'Ibn Al Banna</h1>
+<p>Bac 2018, session principale, problème (10 points) :
+<a href="http://www.bacweb.tn/bac/2018/principale/informatique/algorithme.pdf">sujet</a>,
+<a href="http://www.bacweb.tn/bac/2018/principale/informatique/algorithme_c.pdf">corrigé officiel</a></p>
+<p>Cette méthode du mathématicien marocain Ibn Al Banna multiplie deux entiers <code>A</code> et <code>B</code> avec un tableau :</p>
+<ol>
+<li>Écrivez les deux nombres avec le même nombre de chiffres <code>n</code>, en ajoutant des zéros à gauche : 7842 et 0035.</li>
+<li>Remplissez une matrice : <code>M[i, j]</code> est le produit du chiffre <code>i</code> de <code>A</code> par le chiffre <code>j</code> de <code>B</code>. Coupez
+chaque produit en deux parties, les dizaines et les unités. Par exemple, 56 devient 5 et 6.</li>
+<li>Additionnez les nombres le long de chaque diagonale. On obtient un tableau <code>R</code> de <code>2 * n</code> cases :
+<code>0 0 2 6 14 4 7 0</code>.</li>
+<li>Propagez les retenues de droite à gauche : 14 devient 4, et 1 est ajouté à 6. On lit le résultat :
+<code>00274470</code>, donc 7842 × 35 = 274470.</li>
+</ol>
+<p>Écrivez un programme qui saisit <code>A</code> et <code>B</code>, compris entre 10 et 10000, et affiche leur produit de cette façon.
+Prévoyez au moins une procédure pour les diagonales et une autre pour les retenues.</p>
+<details>
+<summary>Correction</summary><p>Il faut trouver dans quelle diagonale tombe chaque partie. Les unités de <code>M[i, j]</code> vont dans <code>R[i + j + 1]</code>
+et ses dizaines dans <code>R[i + j]</code>, une case plus à gauche. Vérifiez avec le dernier produit, <code>i = j = n - 1</code> :
+ses unités vont dans la dernière case, <code>R[2 * n - 1]</code>.</p>
+<p>Ce programme utilise l&#39;exemple du sujet. Remplacez <code>A ← 7842</code> par une saisie contrôlée,
+<code>Répéter Lire(A) Jusqu&#39;à A ∈ [10..10000]</code>, et faites de même pour <code>B</code>.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Mat = Tableau de 5 lignes * 5 colonnes Entier
+Tab = Tableau de 10 Entier
+
+Fonction Completer(ch : Chaîne, n : Entier) : Chaîne
+Début
+    Tant que Long(ch) &lt; n Faire
+        ch ← &quot;0&quot; + ch
+    Fin Tant que
+    Retourner ch
+Fin
+
+Procédure Remplir(@M : Mat, CA : Chaîne, CB : Chaîne, n : Entier)
+i, j : Entier
+Début
+    Pour i de 0 à n - 1 Faire
+        Pour j de 0 à n - 1 Faire
+            M[i, j] ← Valeur(CA[i]) * Valeur(CB[j])
+        Fin Pour
+    Fin Pour
+Fin
+
+Procédure Diag(M : Mat, @R : Tab, n : Entier)
+i, j : Entier
+Début
+    Pour i de 0 à 2 * n - 1 Faire
+        R[i] ← 0
+    Fin Pour
+    Pour i de 0 à n - 1 Faire
+        Pour j de 0 à n - 1 Faire
+            R[i + j] ← R[i + j] + M[i, j] Div 10
+            R[i + j + 1] ← R[i + j + 1] + M[i, j] Mod 10
+        Fin Pour
+    Fin Pour
+Fin
+
+Procédure Mise_a_jour(@R : Tab, taille : Entier)
+i : Entier
+Début
+    Pour i de taille - 1 à 1 (Pas = -1) Faire
+        R[i - 1] ← R[i - 1] + R[i] Div 10
+        R[i] ← R[i] Mod 10
+    Fin Pour
+Fin
+
+Fonction Concatener(R : Tab, taille : Entier) : Chaîne
+i : Entier
+ch : Chaîne
+Début
+    ch ← &quot;&quot;
+    Pour i de 0 à taille - 1 Faire
+        ch ← ch + Convch(R[i])
+    Fin Pour
+    Retourner ch
+Fin
+
+Algorithme Ibn_Al_Banna
+A, B, n : Entier
+CA, CB : Chaîne
+M : Mat
+R : Tab
+Début
+    A ← 7842
+    B ← 35
+    n ← Long(Convch(A))
+    Si Long(Convch(B)) &gt; n Alors
+        n ← Long(Convch(B))
+    Fin Si
+    CA ← Completer(Convch(A), n)
+    CB ← Completer(Convch(B), n)
+    Remplir(M, CA, CB, n)
+    Diag(M, R, n)
+    Mise_a_jour(R, 2 * n)
+    Écrire(CA, &quot; x &quot;, CB, &quot; = &quot;, Concatener(R, 2 * n))
+    Écrire(&quot;Vérification : &quot;, Valeur(Concatener(R, 2 * n)) = A * B)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">7842 x 0035 = 00274470
+Vérification : vrai
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="chiffrement-par-ou-exclusif.html">Chiffrement par OU exclusif</a></p>
+</main>
+</div>
+</body>
+</html>

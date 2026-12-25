@@ -20,3 +20,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover tests
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node web/build.mjs
+      - name: The pages of web/ must be up to date with docs/
+        run: git add -A && git diff --cached --exit-code --stat

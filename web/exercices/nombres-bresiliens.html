@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nombres brésiliens : exercice corrigé, bac informatique 2022 | Algo</title>
+<meta name="description" content="Bac 2022, session principale, exercice 5 (7 points) : bases, fichier d'enregistrements. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/nombres-bresiliens.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Nombres brésiliens : exercice corrigé, bac informatique 2022 | Algo">
+<meta property="og:description" content="Bac 2022, session principale, exercice 5 (7 points) : bases, fichier d'enregistrements. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/nombres-bresiliens.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Nombres brésiliens"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html" aria-current="page">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Nombres brésiliens</h1>
+<p>Bac 2022, session principale, exercice 5 (7 points) :
+<a href="http://www.bacweb.tn/bac/2022/principale/informatique/algorithme_nr.pdf">sujet</a>,
+<a href="http://www.bacweb.tn/bac/2022/principale/informatique/algorithme_nr_c.pdf">corrigé officiel</a></p>
+<p>Un entier <code>N</code> est brésilien s&#39;il existe une base <code>B</code>, avec <code>2 ≤ B ≤ N - 2</code>, dans laquelle tous ses chiffres
+sont égaux. Par exemple, 7 s&#39;écrit 111 en base 2, 20 s&#39;écrit 22 en base 9 et 204 s&#39;écrit CC en base 16. En
+revanche, 9 n&#39;est pas brésilien.</p>
+<p>Le fichier « Nombres.txt » contient un entier par ligne. Écrivez la procédure <code>Gen_Bres(@Ft, @F)</code> qui cherche
+les nombres brésiliens de ce fichier, dans les bases 2 à 16, et les range dans un fichier d&#39;enregistrements.
+Chaque enregistrement contient le nombre <code>N</code>, la plus petite base <code>B</code> qui convient et l&#39;écriture <code>Rep</code> de
+<code>N</code> dans cette base.</p>
+<details>
+<summary>Correction</summary><p>On découpe le travail : <code>Base10B</code> convertit, <code>Tous_egaux</code> vérifie les chiffres et <code>Gen_Bres</code> parcourt les
+bases. La boucle s&#39;arrête à la première base trouvée. Elle ne dépasse ni 16 ni <code>N - 2</code>, ce qui écarte
+aussi les très petits nombres.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Bresilien = Enregistrement
+    N, B : Entier
+    Rep : Chaîne
+Fin
+Fiche = Fichier de Bresilien
+
+Fonction Base10B(N : Entier, B : Entier) : Chaîne
+chiffres, ch : Chaîne
+Début
+    chiffres ← &quot;0123456789ABCDEF&quot;
+    ch ← &quot;&quot;
+    Répéter
+        ch ← chiffres[N Mod B] + ch
+        N ← N Div B
+    Jusqu&#39;à N = 0
+    Retourner ch
+Fin
+
+Fonction Tous_egaux(ch : Chaîne) : Booléen
+i : Entier
+Début
+    i ← 1
+    Tant que i &lt; Long(ch) Et ch[i] = ch[0] Faire
+        i ← i + 1
+    Fin Tant que
+    Retourner i = Long(ch)
+Fin
+
+Procédure Gen_Bres(@Ft : Texte, @F : Fiche)
+e : Bresilien
+ligne : Chaîne
+trouve : Booléen
+Début
+    Ouvrir(&quot;Nombres.txt&quot;, Ft, &quot;r&quot;)
+    Ouvrir(&quot;F_Bresilien.dat&quot;, F, &quot;wb&quot;)
+    Tant que Non Fin_fichier(Ft) Faire
+        Lire_ligne(Ft, ligne)
+        e.N ← Valeur(ligne)
+        e.B ← 2
+        trouve ← faux
+        Tant que Non trouve Et e.B ≤ 16 Et e.B ≤ e.N - 2 Faire
+            e.Rep ← Base10B(e.N, e.B)
+            Si Tous_egaux(e.Rep) Alors
+                trouve ← vrai
+                Écrire(F, e)
+            Sinon
+                e.B ← e.B + 1
+            Fin Si
+        Fin Tant que
+    Fin Tant que
+    Fermer(Ft)
+    Fermer(F)
+Fin
+
+Algorithme Nombres_bresiliens
+Ft : Texte
+F : Fiche
+e : Bresilien
+Début
+    Ouvrir(&quot;Nombres.txt&quot;, Ft, &quot;w&quot;)
+    Écrire_nl(Ft, 7)
+    Écrire_nl(Ft, 9)
+    Écrire_nl(Ft, 3124)
+    Écrire_nl(Ft, 1170)
+    Écrire_nl(Ft, 20)
+    Écrire_nl(Ft, 204)
+    Fermer(Ft)
+
+    Gen_Bres(Ft, F)
+    Ouvrir(&quot;F_Bresilien.dat&quot;, F, &quot;rb&quot;)
+    Tant que Non Fin_fichier(F) Faire
+        Lire(F, e)
+        Écrire(e.N, &quot; s&#39;écrit &quot;, e.Rep, &quot; en base &quot;, e.B)
+    Fin Tant que
+    Fermer(F)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">7 s&#39;écrit 111 en base 2
+3124 s&#39;écrit 44444 en base 5
+1170 s&#39;écrit 2222 en base 8
+20 s&#39;écrit 22 en base 9
+204 s&#39;écrit CC en base 16
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="nettoyer-un-texte.html">Nettoyer un texte</a></p>
+</main>
+</div>
+</body>
+</html>

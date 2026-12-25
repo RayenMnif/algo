@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiffrement par OU exclusif : exercice corrigé, bac informatique 2019 | Algo</title>
+<meta name="description" content="Bac 2019, session de contrôle, problème (11 points) : binaire, chaînes, fichiers. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/chiffrement-par-ou-exclusif.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Chiffrement par OU exclusif : exercice corrigé, bac informatique 2019 | Algo">
+<meta property="og:description" content="Bac 2019, session de contrôle, problème (11 points) : binaire, chaînes, fichiers. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/chiffrement-par-ou-exclusif.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Chiffrement par OU exclusif"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html" aria-current="page">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Chiffrement par OU exclusif</h1>
+<p>Bac 2019, session de contrôle, problème (11 points) :
+<a href="http://www.bacweb.tn/bac/2019/controle/informatique/algorithme.pdf">sujet</a></p>
+<p>La clé est une chaîne de <code>N</code> bits, et <code>N</code> est un multiple de 7. Chaque caractère du message est représenté
+par son code ASCII écrit sur 7 bits. Pour chiffrer un message :</p>
+<ol>
+<li>Ajoutez des <code>\</code> à la fin du message, jusqu&#39;à ce que son nombre de bits soit un multiple de <code>N</code>.</li>
+<li>Remplacez chaque caractère par ses 7 bits.</li>
+<li>Découpez le résultat en blocs de <code>N</code> bits et combinez chaque bloc avec la clé, bit par bit, avec le OU
+exclusif : deux bits égaux donnent 0, deux bits différents donnent 1.</li>
+</ol>
+<p>Avec la clé <code>10101100101101</code>, le message <code>Savon</code> devient <code>Savon\</code>, puis
+<code>000010110011000100000100001001110001110001</code>.</p>
+<p>Écrivez un programme qui chiffre « Initial.txt » ligne par ligne et range le résultat dans « Final.txt ».</p>
+<details>
+<summary>Correction</summary><p>Inutile de créer vraiment les blocs. Le bit <code>i</code> du message est toujours combiné avec le bit <code>i Mod N</code> de la
+clé : quand on arrive au bout de la clé, on revient à son début.</p>
+<p>Chiffrer deux fois avec la même clé redonne le message de départ. Vous pouvez donc prolonger l&#39;exercice
+et écrire le programme qui déchiffre « Final.txt ».</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Fonction Binaire7(d : Entier) : Chaîne
+ch : Chaîne
+i : Entier
+Début
+    ch ← &quot;&quot;
+    Pour i de 1 à 7 Faire
+        ch ← Convch(d Mod 2) + ch
+        d ← d Div 2
+    Fin Pour
+    Retourner ch
+Fin
+
+Fonction Crypter(msg : Chaîne, cle : Chaîne) : Chaîne
+bits, res : Chaîne
+i, N : Entier
+Début
+    N ← Long(cle)
+    Tant que Long(msg) * 7 Mod N ≠ 0 Faire
+        msg ← msg + &quot;\&quot;
+    Fin Tant que
+
+    bits ← &quot;&quot;
+    Pour i de 0 à Long(msg) - 1 Faire
+        bits ← bits + Binaire7(Ord(msg[i]))
+    Fin Pour
+
+    res ← &quot;&quot;
+    Pour i de 0 à Long(bits) - 1 Faire
+        Si bits[i] = cle[i Mod N] Alors
+            res ← res + &quot;0&quot;
+        Sinon
+            res ← res + &quot;1&quot;
+        Fin Si
+    Fin Pour
+    Retourner res
+Fin
+
+Procédure Crypter_fichier(@F1 : Texte, @F2 : Texte, cle : Chaîne)
+ligne : Chaîne
+Début
+    Ouvrir(&quot;Initial.txt&quot;, F1, &quot;r&quot;)
+    Ouvrir(&quot;Final.txt&quot;, F2, &quot;w&quot;)
+    Tant que Non Fin_fichier(F1) Faire
+        Lire_ligne(F1, ligne)
+        Écrire_nl(F2, Crypter(ligne, cle))
+    Fin Tant que
+    Fermer(F1)
+    Fermer(F2)
+Fin
+
+Algorithme OU_exclusif
+F1, F2 : Texte
+ligne : Chaîne
+Début
+    Ouvrir(&quot;Initial.txt&quot;, F1, &quot;w&quot;)
+    Écrire_nl(F1, &quot;Savon&quot;)
+    Écrire_nl(F1, &quot;Bac&quot;)
+    Fermer(F1)
+
+    Crypter_fichier(F1, F2, &quot;10101100101101&quot;)
+    Ouvrir(&quot;Final.txt&quot;, F2, &quot;r&quot;)
+    Tant que Non Fin_fichier(F2) Faire
+        Lire_ligne(F2, ligne)
+        Écrire(ligne)
+    Fin Tant que
+    Fermer(F2)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">000010110011000100000100001001110001110001
+0010100100110001101011110001
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="chiffrement-par-mot-cle.html">Chiffrement par mot-clé</a></p>
+</main>
+</div>
+</body>
+</html>

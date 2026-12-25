@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tri Shell : algorithme en pseudo-code à exécuter | Algo</title>
+<meta name="description" content="Le tri Shell améliore le tri par insertion : il compare d'abord des cases éloignées de p positions, puis diminue le pas p jusqu'à 1. Les petites valeurs traversent ainsi vite le tableau.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/algorithmes/tri-shell.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Tri Shell : algorithme en pseudo-code à exécuter | Algo">
+<meta property="og:description" content="Le tri Shell améliore le tri par insertion : il compare d'abord des cases éloignées de p positions, puis diminue le pas p jusqu'à 1. Les petites valeurs traversent ainsi vite le tableau.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/algorithmes/tri-shell.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Algorithmes classiques","item":"https://rayenmnif.github.io/algo/web/algorithmes/"},{"@type":"ListItem","position":3,"name":"Tri Shell"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html" class="extra">Documentation</a>
+    <a href="../algorithmes/" aria-current="page">Algorithmes</a>
+    <a href="../exercices/">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Algorithmes classiques</a>
+    <a href="tri-par-selection.html">Tri par sélection</a>
+    <a href="tri-a-bulles.html">Tri à bulles</a>
+    <a href="tri-par-insertion.html">Tri par insertion</a>
+    <a href="tri-shell.html" aria-current="page">Tri Shell</a>
+    <a href="recherche-dichotomique.html">Recherche dichotomique</a>
+    <a href="pgcd-et-ppcm.html">PGCD et PPCM</a>
+    <a href="nombres-premiers.html">Nombres premiers</a>
+    <a href="conversion-entre-bases.html">Conversion entre bases</a>
+    <a href="combinaisons-et-arrangements.html">Combinaisons et arrangements</a>
+    <a href="resoudre-fx-0.html">Résoudre f(x) = 0</a>
+    <a href="point-fixe.html">Point fixe</a>
+    <a href="aire-sous-une-courbe.html">Aire sous une courbe</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Algorithmes classiques</a></p>
+<h1>Tri Shell</h1>
+<p>Le tri Shell améliore le tri par insertion : il compare d&#39;abord des cases éloignées de <code>p</code> positions, puis diminue
+le pas <code>p</code> jusqu&#39;à 1. Les petites valeurs traversent ainsi vite le tableau.</p>
+<p>Le premier pas est le plus grand terme inférieur à <code>n</code> de la suite 1, 4, 13, 40… (<code>p ← 3 * p + 1</code>). On revient
+au terme précédent avec <code>p Div 3</code>. Le corps de la boucle est le tri par insertion, où 1 est remplacé par <code>p</code>.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Tab = Tableau de 100 Entier
+
+Procédure Tri_shell(@T : Tab, n : Entier)
+p, i, j, x : Entier
+Début
+    p ← 1
+    Tant que 3 * p + 1 &lt; n Faire
+        p ← 3 * p + 1
+    Fin Tant que
+
+    Tant que p ≥ 1 Faire
+        Pour i de p à n - 1 Faire
+            x ← T[i]
+            j ← i
+            Tant que j ≥ p Et T[j - p] &gt; x Faire
+                T[j] ← T[j - p]
+                j ← j - p
+            Fin Tant que
+            T[j] ← x
+        Fin Pour
+        Écrire(&quot;Pas &quot;, p, &quot; : &quot;, Contenu(T, n))
+        p ← p Div 3
+    Fin Tant que
+Fin
+
+Fonction Contenu(T : Tab, n : Entier) : Chaîne
+ch : Chaîne
+i : Entier
+Début
+    ch ← &quot;&quot;
+    Pour i de 0 à n - 1 Faire
+        ch ← ch + Convch(T[i]) + &quot; &quot;
+    Fin Pour
+    Retourner ch
+Fin
+
+Algorithme Shell
+T : Tab
+Début
+    T[0] ← 7  T[1] ← 4  T[2] ← 9  T[3] ← 1  T[4] ← 5  T[5] ← 8  T[6] ← 2  T[7] ← 3
+    Tri_shell(T, 8)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Pas 4 : 5 4 2 1 7 8 9 3 
+Pas 1 : 1 2 3 4 5 7 8 9 
+</code></pre></figure>
+
+<p>Après le pas 4, le tableau n&#39;est pas trié, mais chaque valeur s&#39;est rapprochée de sa place. Le dernier passage,
+avec un pas de 1, est un tri par insertion ordinaire : c&#39;est lui qui garantit le résultat.</p>
+</article>
+<p class="next">Algorithme suivant : <a href="recherche-dichotomique.html">Recherche dichotomique</a></p>
+</main>
+</div>
+</body>
+</html>

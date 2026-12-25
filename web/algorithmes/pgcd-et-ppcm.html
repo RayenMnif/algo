@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PGCD et PPCM : algorithme en pseudo-code à exécuter | Algo</title>
+<meta name="description" content="Le PGCD de deux entiers se calcule avec l'algorithme d'Euclide : tant que b n'est pas nul, on remplace le couple (a, b) par (b, a Mod b). Le dernier a est le PGCD.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/algorithmes/pgcd-et-ppcm.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="PGCD et PPCM : algorithme en pseudo-code à exécuter | Algo">
+<meta property="og:description" content="Le PGCD de deux entiers se calcule avec l'algorithme d'Euclide : tant que b n'est pas nul, on remplace le couple (a, b) par (b, a Mod b). Le dernier a est le PGCD.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/algorithmes/pgcd-et-ppcm.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Algorithmes classiques","item":"https://rayenmnif.github.io/algo/web/algorithmes/"},{"@type":"ListItem","position":3,"name":"PGCD et PPCM"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html" class="extra">Documentation</a>
+    <a href="../algorithmes/" aria-current="page">Algorithmes</a>
+    <a href="../exercices/">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Algorithmes classiques</a>
+    <a href="tri-par-selection.html">Tri par sélection</a>
+    <a href="tri-a-bulles.html">Tri à bulles</a>
+    <a href="tri-par-insertion.html">Tri par insertion</a>
+    <a href="tri-shell.html">Tri Shell</a>
+    <a href="recherche-dichotomique.html">Recherche dichotomique</a>
+    <a href="pgcd-et-ppcm.html" aria-current="page">PGCD et PPCM</a>
+    <a href="nombres-premiers.html">Nombres premiers</a>
+    <a href="conversion-entre-bases.html">Conversion entre bases</a>
+    <a href="combinaisons-et-arrangements.html">Combinaisons et arrangements</a>
+    <a href="resoudre-fx-0.html">Résoudre f(x) = 0</a>
+    <a href="point-fixe.html">Point fixe</a>
+    <a href="aire-sous-une-courbe.html">Aire sous une courbe</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Algorithmes classiques</a></p>
+<h1>PGCD et PPCM</h1>
+<p>Le PGCD de deux entiers se calcule avec l&#39;algorithme d&#39;Euclide : tant que <code>b</code> n&#39;est pas nul, on remplace le couple
+(a, b) par (b, a Mod b). Le dernier <code>a</code> est le PGCD.</p>
+<p>La version récursive dit la même chose en une ligne. Le PPCM s&#39;en déduit : <code>PPCM(a, b) = a * b / PGCD(a, b)</code>. En
+divisant avant de multiplier, on manipule des nombres plus petits.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Fonction PGCD(a : Entier, b : Entier) : Entier
+r : Entier
+Début
+    Tant que b ≠ 0 Faire
+        r ← a Mod b
+        a ← b
+        b ← r
+    Fin Tant que
+    Retourner a
+Fin
+
+Fonction PGCD_rec(a : Entier, b : Entier) : Entier
+Début
+    Si b = 0 Alors
+        Retourner a
+    Fin Si
+    Retourner PGCD_rec(b, a Mod b)
+Fin
+
+Fonction PPCM(a : Entier, b : Entier) : Entier
+Début
+    Retourner a Div PGCD(a, b) * b
+Fin
+
+Algorithme Diviseurs_communs
+Début
+    Écrire(&quot;PGCD(84, 36) = &quot;, PGCD(84, 36))
+    Écrire(&quot;PGCD_rec(36, 84) = &quot;, PGCD_rec(36, 84))
+    Écrire(&quot;PPCM(84, 36) = &quot;, PPCM(84, 36))
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">PGCD(84, 36) = 12
+PGCD_rec(36, 84) = 12
+PPCM(84, 36) = 252
+</code></pre></figure>
+
+<p>Il n&#39;est pas nécessaire que <code>a</code> soit le plus grand : si <code>a &lt; b</code>, le premier tour échange les deux nombres. La
+méthode par soustractions (<code>a ← a - b</code> ou <code>b ← b - a</code>) donne le même résultat, souvent avec beaucoup plus de tours.</p>
+</article>
+<p class="next">Algorithme suivant : <a href="nombres-premiers.html">Nombres premiers</a></p>
+</main>
+</div>
+</body>
+</html>

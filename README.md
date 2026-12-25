@@ -28,7 +28,8 @@ Algo lets them run it, see the result and find their mistakes.
 
 **Élève ?** [Essayez Algo en ligne](https://rayenmnif.github.io/algo/web/), sans rien installer, ou lisez la
 [documentation en français](https://rayenmnif.github.io/algo/web/docs.html). Pour réviser, il y a aussi
-[vingt exercices du bac corrigés](https://rayenmnif.github.io/algo/web/docs.html?exercices).
+[vingt exercices du bac corrigés](https://rayenmnif.github.io/algo/web/exercices/) et les
+[algorithmes classiques](https://rayenmnif.github.io/algo/web/algorithmes/) : tris, recherche dichotomique, PGCD…
 
 > [!NOTE]
 > Algo is in beta. The language can still change, and some of the school syntax is
@@ -118,8 +119,8 @@ program in `tests/test_algo.py` and an update of `docs/`.
 | `src/algo/environment.py`, `values.py` | variables and the values they hold |
 | `src/algo/builtins.py` | built-in functions (`ecrire`, `lire`, `long`…) |
 | `src/algo/cli.py` | the `algo` command |
-| `web/` | the website: the editor and the documentation page |
-| `docs/` | student documentation and corrected exam exercises, in French |
+| `web/` | the website: the editor, and the pages made from `docs/` |
+| `docs/` | student documentation, classic algorithms and corrected exam exercises, in French |
 | `examples/` | sample programs |
 
 A new file in `src/algo/` must also be added to the list in `web/worker.js`, and a new built-in function to the words the
@@ -130,7 +131,13 @@ editor suggests, in `web/common.js`.
 `web/index.html` runs Algo in the browser, with no server: [Pyodide](https://pyodide.org) runs the same Python code as the
 command line. The share button makes a link that holds the program itself, so nothing is stored anywhere.
 
-`web/docs.html` shows the Markdown files of `docs/` directly: edit those, there is nothing to build.
+The other pages (`web/docs.html`, `web/algorithmes/`, `web/exercices/`) and `sitemap.xml` are written from the Markdown files of
+`docs/`, so that search engines can read them. After a change in `docs/`, run this and commit the result (it needs
+[Node.js](https://nodejs.org) and a connection, and the tests on GitHub fail if you forget):
+
+```
+node web/build.mjs
+```
 
 To work on the website, run this from the root of the repository and open <http://localhost:8000/web/>:
 

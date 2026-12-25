@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nombres triangulaires carrés : exercice corrigé, bac informatique 2021 | Algo</title>
+<meta name="description" content="Bac 2021, session de contrôle, exercice 3 (5,5 points) : arithmétique, tableau d'enregistrements. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/nombres-triangulaires-carres.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Nombres triangulaires carrés : exercice corrigé, bac informatique 2021 | Algo">
+<meta property="og:description" content="Bac 2021, session de contrôle, exercice 3 (5,5 points) : arithmétique, tableau d'enregistrements. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/nombres-triangulaires-carres.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Nombres triangulaires carrés"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html" aria-current="page">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Nombres triangulaires carrés</h1>
+<p>Bac 2021, session de contrôle, exercice 3 (5,5 points) :
+<a href="http://www.bacweb.tn/bac/2021/controle/informatique/algorithme.pdf">sujet</a></p>
+<p>Un entier naturel non nul est triangulaire s&#39;il est de la forme <code>1 + 2 + 3 + … + n = n * (n + 1) / 2</code>. Il est
+triangulaire carré s&#39;il est aussi le carré d&#39;un entier <code>m</code>. Ainsi, 6 est triangulaire (<code>n = 3</code>) sans être un
+carré, et 36 est triangulaire carré : <code>n = 8</code> et <code>m = 6</code>.</p>
+<ol>
+<li>Écrivez la fonction <code>Triangulaire(Nbre)</code> qui renvoie <code>n</code> si <code>Nbre</code> est triangulaire, et 0 sinon.</li>
+<li>Écrivez la fonction <code>Triangulaire_carre(Nbre)</code> qui renvoie <code>m</code> si <code>Nbre</code> est triangulaire carré, et 0 sinon.</li>
+<li>Écrivez la procédure <code>Remplir(@T, k)</code> qui range les <code>k</code> premiers nombres triangulaires carrés dans un tableau
+d&#39;enregistrements, avec leurs valeurs de <code>n</code> et de <code>m</code>.</li>
+</ol>
+<details>
+<summary>Correction</summary><p>Une boucle peut chercher <code>n</code>, mais un calcul suffit. Comme <code>2 * Nbre = n * (n + 1)</code> est compris entre le carré
+de <code>n</code> et celui de <code>n + 1</code>, <code>n</code> est la partie entière de la racine carrée de <code>2 * Nbre</code>. Il reste à vérifier.</p>
+<p>Ces nombres sont très rares. Dans <code>Remplir</code>, il ne faut donc pas essayer tous les entiers : on passe d&#39;un nombre
+triangulaire au suivant en ajoutant <code>n</code>.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Fiche = Enregistrement
+    Nbre, n, m : Entier
+Fin
+Tab = Tableau de 20 Fiche
+
+Fonction Triangulaire(Nbre : Entier) : Entier
+n : Entier
+Début
+    n ← Ent(Racine_carré(2 * Nbre))
+    Si n * (n + 1) = 2 * Nbre Alors
+        Retourner n
+    Fin Si
+    Retourner 0
+Fin
+
+Fonction Triangulaire_carre(Nbre : Entier) : Entier
+m : Entier
+Début
+    m ← Ent(Racine_carré(Nbre))
+    Si m * m = Nbre Et Triangulaire(Nbre) ≠ 0 Alors
+        Retourner m
+    Fin Si
+    Retourner 0
+Fin
+
+Procédure Remplir(@T : Tab, k : Entier)
+i, n, Nbre : Entier
+Début
+    i ← 0
+    n ← 0
+    Nbre ← 0
+    Tant que i &lt; k Faire
+        n ← n + 1
+        Nbre ← Nbre + n
+        Si Triangulaire_carre(Nbre) ≠ 0 Alors
+            T[i].Nbre ← Nbre
+            T[i].n ← Triangulaire(Nbre)
+            T[i].m ← Triangulaire_carre(Nbre)
+            i ← i + 1
+        Fin Si
+    Fin Tant que
+Fin
+
+Algorithme Nombres_triangulaires
+T : Tab
+i : Entier
+Début
+    Remplir(T, 5)
+    Pour i de 0 à 4 Faire
+        Écrire(T[i].Nbre, &quot; : n = &quot;, T[i].n, &quot;, m = &quot;, T[i].m)
+    Fin Pour
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">1 : n = 1, m = 1
+36 : n = 8, m = 6
+1225 : n = 49, m = 35
+41616 : n = 288, m = 204
+1413721 : n = 1681, m = 1189
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="lignes-et-colonnes-symetriques.html">Lignes et colonnes symétriques</a></p>
+</main>
+</div>
+</body>
+</html>

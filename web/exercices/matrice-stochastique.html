@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrice stochastique : exercice corrigé, bac informatique 2022 | Algo</title>
+<meta name="description" content="Bac 2022, session de contrôle, exercice 3 (4,5 points) : réels, produit d'un tableau et d'une matrice. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/matrice-stochastique.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Matrice stochastique : exercice corrigé, bac informatique 2022 | Algo">
+<meta property="og:description" content="Bac 2022, session de contrôle, exercice 3 (4,5 points) : réels, produit d'un tableau et d'une matrice. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/matrice-stochastique.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Matrice stochastique"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html" aria-current="page">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Matrice stochastique</h1>
+<p>Bac 2022, session de contrôle, exercice 3 (4,5 points) :
+<a href="http://www.bacweb.tn/bac/2022/controle/informatique/algorithme_nr.pdf">sujet</a>,
+<a href="http://www.bacweb.tn/bac/2022/controle/informatique/algorithme_nr_c.pdf">corrigé officiel</a></p>
+<p>Une matrice carrée est stochastique si toutes ses cases sont comprises entre 0 et 1 et si la somme de
+chaque ligne vaut 1. Un tableau <code>T</code> de <code>n</code> réels est stable pour <code>M</code> si le tableau <code>P</code> est égal à <code>T</code>, avec
+<code>P[j] = M[0, j] * T[0] + M[1, j] * T[1] + … + M[n - 1, j] * T[n - 1]</code>.</p>
+<p>Écrivez les fonctions <code>Stochastique(M, n)</code> et <code>M_Stable(M, n, T)</code>, qui renvoient un booléen. Le tableau
+<code>T = [3, 6, 1]</code> est stable pour cette matrice stochastique :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>0</strong></td>
+<td>0.5</td>
+<td>0.3</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>0.2</td>
+<td>0.8</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>0.3</td>
+<td>0.3</td>
+<td>0.4</td>
+</tr>
+</tbody></table>
+</div>
+<details>
+<summary>Correction</summary><p>Le piège est la comparaison de deux réels. L&#39;ordinateur les arrondit : <code>0.1 + 0.2 = 0.3</code> donne <code>faux</code>.
+On ne teste donc pas l&#39;égalité, mais si l&#39;écart est très petit. Au bac, <code>S ≠ 1</code> est accepté, le corrigé
+officiel l&#39;utilise.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Mat = Tableau de 10 lignes * 10 colonnes Réel
+Tab = Tableau de 10 Réel
+
+Fonction Egaux(a : Réel, b : Réel) : Booléen
+Début
+    Retourner Abs(a - b) &lt; 0.000001
+Fin
+
+Fonction Stochastique(M : Mat, n : Entier) : Booléen
+S : Réel
+i, j : Entier
+Début
+    Pour i de 0 à n - 1 Faire
+        S ← 0
+        Pour j de 0 à n - 1 Faire
+            Si M[i, j] &lt; 0 Ou M[i, j] &gt; 1 Alors
+                Retourner faux
+            Fin Si
+            S ← S + M[i, j]
+        Fin Pour
+        Si Non Egaux(S, 1) Alors
+            Retourner faux
+        Fin Si
+    Fin Pour
+    Retourner vrai
+Fin
+
+Fonction M_Stable(M : Mat, n : Entier, T : Tab) : Booléen
+P : Réel
+i, j : Entier
+Début
+    Pour j de 0 à n - 1 Faire
+        P ← 0
+        Pour i de 0 à n - 1 Faire
+            P ← P + M[i, j] * T[i]
+        Fin Pour
+        Si Non Egaux(P, T[j]) Alors
+            Retourner faux
+        Fin Si
+    Fin Pour
+    Retourner vrai
+Fin
+
+Algorithme Matrices
+M : Mat
+T : Tab
+Début
+    M[0, 0] ← 0.5  M[0, 1] ← 0.3  M[0, 2] ← 0.2
+    M[1, 0] ← 0.2  M[1, 1] ← 0.8  M[1, 2] ← 0
+    M[2, 0] ← 0.3  M[2, 1] ← 0.3  M[2, 2] ← 0.4
+    T[0] ← 3  T[1] ← 6  T[2] ← 1
+    Écrire(&quot;Stochastique : &quot;, Stochastique(M, 3))
+    Écrire(&quot;T est stable : &quot;, M_Stable(M, 3, T))
+    T[0] ← 4
+    Écrire(&quot;Avec T[0] = 4 : &quot;, M_Stable(M, 3, T))
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">Stochastique : vrai
+T est stable : vrai
+Avec T[0] = 4 : faux
+</code></pre></figure>
+
+</details></article>
+<p class="next">Exercice suivant : <a href="nombres-triangulaires-carres.html">Nombres triangulaires carrés</a></p>
+</main>
+</div>
+</body>
+</html>

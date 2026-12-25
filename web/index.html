@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Algo en ligne</title>
+<title>Algo : exécuter un algorithme en ligne, en pseudo-code tunisien</title>
+<meta name="description" content="Écrivez en pseudo-code comme au lycée en Tunisie, exécutez votre algorithme en ligne et comprenez vos erreurs. Gratuit, sans inscription, avec des exercices du bac corrigés.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Algo : exécuter un algorithme en ligne, en pseudo-code tunisien">
+<meta property="og:description" content="Écrivez en pseudo-code comme au lycée en Tunisie, exécutez votre algorithme en ligne et comprenez vos erreurs. Gratuit, sans inscription, avec des exercices du bac corrigés.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="common.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -52,6 +62,8 @@
   #run:disabled { opacity: .45; cursor: default; }
   #stop:disabled, #stop:enabled + #run { display: none; }
   #output { flex: 1; min-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #welcome { color: var(--muted); font: .9375rem/1.6 system-ui, sans-serif; }
+  #welcome a { color: var(--keyword); }
 
   @media (pointer: coarse) { textarea, pre { font-size: 1rem; } } /* below 16px, iPhones zoom in on the field */
   @media (pointer: coarse) {
@@ -105,7 +117,8 @@
   <p>Écrivez votre algorithme comme au lycée, puis exécutez-le.</p>
   <nav>
     <a href="docs.html" target="_blank">Documentation</a>
-    <a href="docs.html?exercices" target="_blank">Exercices</a>
+    <a class="extra" href="algorithmes/" target="_blank">Algorithmes</a>
+    <a href="exercices/" target="_blank">Exercices</a>
     <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
     <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
@@ -150,7 +163,12 @@
       <button id="stop" disabled>Arrêter</button>
       <button id="run" disabled>Exécuter</button>
     </div>
-    <pre id="output" tabindex="0" role="region" aria-labelledby="output-title"></pre>
+    <pre id="output" tabindex="0" role="region" aria-labelledby="output-title"><span id="welcome">Algo exécute l'algorithmique enseignée dans les lycées tunisiens : conditions, boucles, fonctions, tableaux, enregistrements et fichiers. Le résultat du programme s'affichera ici.
+
+Pour vous entraîner :
+• <a href="exercices/" target="_blank">vingt exercices du bac informatique corrigés</a>
+• <a href="algorithmes/" target="_blank">les algorithmes classiques</a> : tris, recherche dichotomique, PGCD…
+• <a href="docs.html" target="_blank">la syntaxe du langage</a>, avec des exemples</span></pre>
   </section>
 </main>
 <script type="module">

@@ -1,4 +1,4 @@
-/* Shared by the editor (index.html) and the documentation (docs.html). */
+/* Shared by the editor (index.html) and the pages of build.mjs. */
 :root {
   color-scheme: light;
   --bg: light-dark(#fff, #1e2228); --bar: light-dark(#f3f5f7, #272c34); --border: light-dark(#d0d7de, #3b424d);
@@ -38,7 +38,7 @@ button:hover:enabled { border-color: var(--muted); }
   header, .bar { padding: .25rem 1rem; column-gap: .75rem; }
   header { min-height: 0; }
   header nav { column-gap: .75rem; }
-  header p, .github, header a[aria-current] { display: none; }
+  header p, .github, .extra, header a[aria-current] { display: none; }
   .logo svg { height: 1.75rem; }
 }
 @media (pointer: coarse) { button, header a { min-height: 2.75rem; } .icon { width: 2.75rem; } header a { padding: .625rem 0; } }

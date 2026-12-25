@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<!-- Written by web/build.mjs from docs/: edit the Markdown, not this page. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiffrement par mot-clé : exercice corrigé, bac informatique 2019 | Algo</title>
+<meta name="description" content="Bac 2019, session principale, problème (10 points) : matrices, tri de colonnes. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<link rel="canonical" href="https://rayenmnif.github.io/algo/web/exercices/chiffrement-par-mot-cle.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Algo">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Chiffrement par mot-clé : exercice corrigé, bac informatique 2019 | Algo">
+<meta property="og:description" content="Bac 2019, session principale, problème (10 points) : matrices, tri de colonnes. Énoncé, correction en pseudo-code tunisien et programme à exécuter en ligne.">
+<meta property="og:url" content="https://rayenmnif.github.io/algo/web/exercices/chiffrement-par-mot-cle.html">
+<meta property="og:image" content="https://rayenmnif.github.io/algo/web/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../docs.css">
+<script>
+  // Before the page is drawn, so that a saved dark theme does not flash white.
+  document.documentElement.dataset.theme = localStorage.getItem("algo-theme") ?? "light";
+</script>
+<script type="module" src="../docs.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Algo","item":"https://rayenmnif.github.io/algo/web/"},{"@type":"ListItem","position":2,"name":"Exercices du bac","item":"https://rayenmnif.github.io/algo/web/exercices/"},{"@type":"ListItem","position":3,"name":"Chiffrement par mot-clé"}]}</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="../"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
+  <nav>
+    <a href="../">Éditeur</a>
+    <a href="../docs.html">Documentation</a>
+    <a href="../algorithmes/" class="extra">Algorithmes</a>
+    <a href="../exercices/" aria-current="page">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
+    <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    </button>
+  </nav>
+</header>
+<div id="layout">
+  <details id="toc"><summary>Sommaire</summary><nav aria-label="Sommaire">
+    <a href="./" class="title">Exercices du bac</a>
+    <a href="trier-des-rendez-vous.html">1. Trier des rendez-vous</a>
+    <a href="doctal-en-binaire.html">2. D'octal en binaire</a>
+    <a href="quatre-cases-alignees.html">3. Quatre cases alignées</a>
+    <a href="sequences-de-somme-nulle.html">4. Séquences de somme nulle</a>
+    <a href="points-cols.html">5. Points cols</a>
+    <a href="tours-de-hanoi.html">6. Tours de Hanoï</a>
+    <a href="recherche-trichotomique.html">7. Recherche trichotomique</a>
+    <a href="tri-par-insertion-dichotomique.html">8. Tri par insertion dichotomique</a>
+    <a href="exponentielle-rapide.html">9. Exponentielle rapide</a>
+    <a href="matrice-stochastique.html">10. Matrice stochastique</a>
+    <a href="nombres-triangulaires-carres.html">11. Nombres triangulaires carrés</a>
+    <a href="lignes-et-colonnes-symetriques.html">12. Lignes et colonnes symétriques</a>
+    <a href="verifier-des-rib.html">13. Vérifier des RIB</a>
+    <a href="suite-de-thue-morse.html">14. Suite de Thue-Morse</a>
+    <a href="nombres-bresiliens.html">15. Nombres brésiliens</a>
+    <a href="nettoyer-un-texte.html">16. Nettoyer un texte</a>
+    <a href="codage-de-fibonacci.html">17. Codage de Fibonacci</a>
+    <a href="multiplication-dibn-al-banna.html">18. Multiplication d'Ibn Al Banna</a>
+    <a href="chiffrement-par-ou-exclusif.html">19. Chiffrement par OU exclusif</a>
+    <a href="chiffrement-par-mot-cle.html" aria-current="page">20. Chiffrement par mot-clé</a>
+  </nav></details>
+  <main>
+<article>
+<p class="crumb"><a href="./">Exercices du bac</a></p>
+<h1>Chiffrement par mot-clé</h1>
+<p>Bac 2019, session principale, problème (10 points) :
+<a href="http://www.bacweb.tn/bac/2019/principale/informatique/algorithme.pdf">sujet</a></p>
+<p>Le message contient au plus 18 caractères : des lettres minuscules, des chiffres et des espaces.</p>
+<ol>
+<li>La matrice <code>M1</code>, de 6 lignes et 6 colonnes, contient les 26 lettres et les 10 chiffres dans le désordre. Ses
+lignes et ses colonnes sont repérées par les lettres A à F. Remplacez chaque caractère du message par
+la lettre de sa ligne suivie de la lettre de sa colonne. Un espace ne change pas.</li>
+<li>La matrice <code>M2</code> a 7 lignes et 6 colonnes. Écrivez sur sa première ligne un mot-clé de 6 lettres
+majuscules différentes, puis le message obtenu, ligne par ligne. Les cases qui restent contiennent un espace.</li>
+<li>Triez les colonnes de <code>M2</code> pour que les lettres du mot-clé soient dans l&#39;ordre alphabétique. Chaque
+colonne se déplace en entier.</li>
+<li>Lisez <code>M2</code> colonne par colonne, sans la première ligne : c&#39;est le message chiffré.</li>
+</ol>
+<p>Écrivez le programme. Testez-le avec le message <code>promotion bac 2019</code>, le mot-clé <code>CHAISE</code> et cette matrice <code>M1</code> :</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>c</td>
+<td>1</td>
+<td>o</td>
+<td>f</td>
+<td>w</td>
+<td>j</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>y</td>
+<td>m</td>
+<td>t</td>
+<td>5</td>
+<td>b</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>i</td>
+<td>7</td>
+<td>a</td>
+<td>2</td>
+<td>8</td>
+<td>s</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>p</td>
+<td>3</td>
+<td>0</td>
+<td>q</td>
+<td>h</td>
+<td>x</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>k</td>
+<td>e</td>
+<td>u</td>
+<td>l</td>
+<td>6</td>
+<td>d</td>
+</tr>
+<tr>
+<td><strong>F</strong></td>
+<td>v</td>
+<td>r</td>
+<td>g</td>
+<td>z</td>
+<td>n</td>
+<td>9</td>
+</tr>
+</tbody></table>
+</div>
+<details>
+<summary>Correction</summary><p>La division entière évite beaucoup de boucles. Si les 36 caractères de <code>M1</code> sont écrits à la suite, celui de
+la position <code>p</code> est sur la ligne <code>p Div 6</code> et la colonne <code>p Mod 6</code>. La même formule place le caractère <code>k</code>
+du message dans <code>M2</code>, avec une ligne de décalage pour le mot-clé.</p>
+<p>Le tri est un tri par sélection de la première ligne. La différence : quand on permute deux lettres, on
+permute les 7 cases de leurs colonnes.</p>
+<figure><div class="bar">Programme</div><pre><code class="language-algo">Mat = Tableau de 7 lignes * 6 colonnes Caractère
+
+Fonction Coder(msg : Chaîne, M1 : Chaîne) : Chaîne
+res : Chaîne
+i, p : Entier
+Début
+    res ← &quot;&quot;
+    Pour i de 0 à Long(msg) - 1 Faire
+        Si msg[i] = &quot; &quot; Alors
+            res ← res + &quot; &quot;
+        Sinon
+            p ← Pos(msg[i], M1)
+            res ← res + Chr(Ord(&quot;A&quot;) + p Div 6) + Chr(Ord(&quot;A&quot;) + p Mod 6)
+        Fin Si
+    Fin Pour
+    Retourner res
+Fin
+
+Procédure Remplir(@M2 : Mat, cle : Chaîne, msgi : Chaîne)
+k : Entier
+Début
+    Pour k de 0 à 5 Faire
+        M2[0, k] ← cle[k]
+    Fin Pour
+    Pour k de 0 à 35 Faire
+        Si k &lt; Long(msgi) Alors
+            M2[1 + k Div 6, k Mod 6] ← msgi[k]
+        Sinon
+            M2[1 + k Div 6, k Mod 6] ← &quot; &quot;
+        Fin Si
+    Fin Pour
+Fin
+
+Procédure Permuter_colonnes(@M2 : Mat, a : Entier, b : Entier)
+i : Entier
+temp : Caractère
+Début
+    Pour i de 0 à 6 Faire
+        temp ← M2[i, a]
+        M2[i, a] ← M2[i, b]
+        M2[i, b] ← temp
+    Fin Pour
+Fin
+
+Procédure Trier_colonnes(@M2 : Mat)
+i, j, min : Entier
+Début
+    Pour i de 0 à 4 Faire
+        min ← i
+        Pour j de i + 1 à 5 Faire
+            Si M2[0, j] &lt; M2[0, min] Alors
+                min ← j
+            Fin Si
+        Fin Pour
+        Permuter_colonnes(M2, i, min)
+    Fin Pour
+Fin
+
+Fonction Concatener(M2 : Mat) : Chaîne
+res : Chaîne
+i, j : Entier
+Début
+    res ← &quot;&quot;
+    Pour j de 0 à 5 Faire
+        Pour i de 1 à 6 Faire
+            res ← res + M2[i, j]
+        Fin Pour
+    Fin Pour
+    Retourner res
+Fin
+
+Algorithme Mot_cle
+M1, msgi : Chaîne
+M2 : Mat
+Début
+    M1 ← &quot;c1ofwj&quot; + &quot;ymt5b4&quot; + &quot;i7a28s&quot; + &quot;p30qhx&quot; + &quot;keul6d&quot; + &quot;vrgzn9&quot;
+    msgi ← Coder(&quot;promotion bac 2019&quot;, M1)
+    Écrire(&quot;[&quot;, msgi, &quot;]&quot;)
+    Remplir(M2, &quot;CHAISE&quot;, msgi)
+    Trier_colonnes(M2)
+    Écrire(&quot;[&quot;, Concatener(M2), &quot;]&quot;)
+Fin
+</code></pre><div class="bar">Résultat</div><pre><code class="language-text">[DAFBACBBACBCCAACFE BECCAA CDDCABFF]
+[FAAECFDBC AACCEAC ABAB BBCCCDFABFCD ]
+</code></pre></figure>
+
+</details>
+</article>
+</main>
+</div>
+</body>
+</html>

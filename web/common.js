@@ -1,4 +1,4 @@
-// Shared by the editor (index.html) and the documentation (docs.html).
+// Shared by the editor (index.html) and the pages of build.mjs (docs.js).
 const theme = document.getElementById("theme"), root = document.documentElement;
 theme.ariaPressed = root.dataset.theme === "dark";
 theme.onclick = () => {
