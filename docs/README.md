@@ -4,6 +4,7 @@ Algo exécute les algorithmes écrits dans la syntaxe enseignée au lycée en Tu
 
 - [Le langage](langage.md) : variables, conditions, boucles, fonctions, tableaux, enregistrements, fichiers
 - [Les fonctions prédéfinies](fonctions.md) : `Écrire`, `Lire`, `Long`, `Aléa`…
+- [Exercices du bac](exercices.md) : vingt exercices d'examen avec leurs corrections
 - [Comprendre une erreur](langage.md#comprendre-une-erreur)
 - [Limites connues](langage.md#limites-connues) : ce qu'Algo ne sait pas encore faire
 

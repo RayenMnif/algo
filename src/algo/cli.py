@@ -5,6 +5,7 @@ from algo.builtins import setup_global_env
 from algo.errors import AlgoError
 from algo.interpreter import evaluate
 from algo.parser import Parser
+from algo.values import NullValue
 
 
 def main():
@@ -15,7 +16,7 @@ def main():
 
     if len(argv) not in [2, 1]:
         print("Usage: algo [script]")
-        exit(0)
+        exit(1)
 
     if len(argv) == 2:
         try:
@@ -55,12 +56,13 @@ def main():
                 if prompt.upper() in ["EXIT", "QUIT"]: exit()
                 if prompt.upper() == "CREDITS":
                     print("project by Rayen Mnif")
-                    exit()
+                    continue
                 if prompt.upper() == "HELP":
                     print("https://github.com/RayenMnif/algo/tree/main/docs")
-                    exit()
+                    continue
                 program = Parser(prompt).produce_ast()
-                print(evaluate(program, env))
+                result = evaluate(program, env)
+                if result.type != NullValue: print(result)
             except AlgoError as error:
                 print(f"Erreur : {error}")
             except RecursionError:

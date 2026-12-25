@@ -24,10 +24,10 @@ Certains symboles ne sont pas sur le clavier. Vous pouvez les écrire autrement 
 | Symbole | Au clavier |
 |---|---|
 | ← | <- |
-| ≠ | != |
+| ≠ | != ou <> |
 | ≤ | <= |
 | ≥ | >= |
-| ∈ | Appartient |
+| ∈ | Appartient ou Dans |
 
 ## Structure d'un algorithme
 
@@ -79,7 +79,8 @@ Les types servent à déclarer les variables et les paramètres :
 | `Texte` | [fichier](#fichiers) texte |
 | `Fichier de Entier` | [fichier](#fichiers) de données |
 
-`nulle` est la valeur d'une case qui n'a pas encore été remplie. `pi` est prédéfinie.
+`nulle` est la valeur d'une case qui n'a pas encore été remplie. Une case déclarée `Chaîne` contient
+d'abord la chaîne vide `""`. `pi` est prédéfinie.
 
 ## Opérations
 
@@ -89,6 +90,7 @@ Les types servent à déclarer les variables et les paramètres :
 | `/` | division réelle | `7 / 2` | `3.5` |
 | `Div` | quotient entier | `7 Div 2` | `3` |
 | `Mod` | reste de la division | `7 Mod 2` | `1` |
+| `^` ou `**` | puissance | `2 ^ 10` | `1024` |
 | `+` entre chaînes | concaténation | `"ab" + "cd"` | `abcd` |
 | `=` `≠` | égal, différent | `3 ≠ 4` | `vrai` |
 | `<` `≤` `>` `≥` | comparaison de deux nombres ou de deux chaînes | `3 ≥ 4` | `faux` |
@@ -97,7 +99,7 @@ Les types servent à déclarer les variables et les paramètres :
 | `Et` `Ou` | et, ou logiques | `3 > 1 Et 3 < 2` | `faux` |
 | `Non` | contraire | `Non (3 > 1)` | `faux` |
 
-`*`, `/`, `Div` et `Mod` passent avant `+` et `-`, puis viennent les comparaisons, puis `Non`, puis `Et`, puis `Ou`.
+`^` passe en premier : `-2 ^ 2` vaut `-4`. `*`, `/`, `Div` et `Mod` passent avant `+` et `-`, puis viennent les comparaisons, puis `Non`, puis `Et`, puis `Ou`.
 Les parenthèses changent cet ordre.
 
 On ne peut pas ajouter un nombre à une chaîne. Utilisez `Convch`, ou donnez plusieurs valeurs à `Écrire` :
@@ -150,7 +152,7 @@ Avec `Et` et `Ou`, la partie droite n'est pas calculée quand la partie gauche s
 ### Selon
 
 `Selon` compare une valeur à plusieurs cas. Un cas contient une valeur, une liste ou un intervalle.
-Seul le premier cas qui convient est exécuté. `Sinon` est facultatif.
+Seul le premier cas qui convient est exécuté. `Sinon`, qu'on peut aussi écrire `Autres :`, est facultatif. Écrivez chaque cas sur sa propre ligne.
 
 ```algo
 mois ← 7
@@ -170,7 +172,8 @@ Fin Selon
 
 ### Pour
 
-À utiliser quand le nombre de répétitions est connu. Les deux bornes sont comprises.
+À utiliser quand le nombre de répétitions est connu. Les deux bornes sont comprises. Le pas s'écrit
+`Pas -5`, `Pas = -5` ou `(Pas = -5)`.
 
 ```algo
 Pour i de 1 à 3 Faire
@@ -443,8 +446,8 @@ Fin
 ```
 
 Le fichier est toujours dans le dossier courant : le dossier écrit dans le chemin est ignoré, et
-`"D:\Bac\Notes.dat"` désigne `Notes.dat`. Sur le site, les fichiers disparaissent quand la page est
-rechargée ou que le programme est arrêté.
+`"D:\Bac\Notes.dat"` désigne `Notes.dat`. Sur le site, les fichiers sont perdus quand la page est
+rechargée ou quand on clique sur « Arrêter ».
 
 ## Comprendre une erreur
 
@@ -463,7 +466,8 @@ semble juste, regardez aussi la fin de la ligne précédente.
 
 - L'indice d'une case ne peut pas dépasser 1000000.
 - Le type et la taille déclarés ne sont pas contrôlés : ils donnent seulement la valeur de départ.
-- Dans un `Selon`, un cas négatif doit être le premier.
+- Une fonction ne peut pas s'appeler elle-même trop de fois de suite : de 150 à 500 appels imbriqués sur le
+  site selon la fonction, de 500 à 1600 sur un ordinateur. Pour aller plus loin, utilisez une boucle.
 - Une chaîne ne peut pas continuer sur la ligne suivante.
 - Dans le mode interactif, un nouveau type ne sert que sur la ligne où il est défini.
 - Un fichier de données créé par Algo n'est pas lisible par Python avec `pickle`, et inversement.

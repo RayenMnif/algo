@@ -18,7 +18,7 @@ class Environment:
 
     def lookUpVar(self, var_name: str, what: str = "la variable", advice: str | None = None) -> RunTime:
         env = self
-        while env:
+        while env is not None:
             if var_name in env.variables: return env.variables[var_name]
             env = env.parent
         env, names = self, [*KEYWORDS]
@@ -27,11 +27,7 @@ class Environment:
         Error(f"{what} '{var_name}' n'existe pas{suggest(var_name, names) or advice}")
 
     def assignVar(self, var_name: str, value: RunTime) -> RunTime:
-        env = self.get_scope(var_name)
-        if env:
-            env.variables[var_name] = value
-        else:
-            self.variables[var_name] = value
+        (self.get_scope(var_name) or self).variables[var_name] = value
         return value
 
     def available(self, var_name: str):

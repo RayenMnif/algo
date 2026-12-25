@@ -27,7 +27,8 @@ Students write this language on paper, where nothing tells them whether a progra
 Algo lets them run it, see the result and find their mistakes.
 
 **Élève ?** [Essayez Algo en ligne](https://rayenmnif.github.io/algo/web/), sans rien installer, ou lisez la
-[documentation en français](https://rayenmnif.github.io/algo/web/docs.html).
+[documentation en français](https://rayenmnif.github.io/algo/web/docs.html). Pour réviser, il y a aussi
+[vingt exercices du bac corrigés](https://rayenmnif.github.io/algo/web/docs.html?exercices).
 
 > [!NOTE]
 > Algo is in beta. The language can still change, and some of the school syntax is
@@ -118,10 +119,11 @@ program in `tests/test_algo.py` and an update of `docs/`.
 | `src/algo/builtins.py` | built-in functions (`ecrire`, `lire`, `long`…) |
 | `src/algo/cli.py` | the `algo` command |
 | `web/` | the website: the editor and the documentation page |
-| `docs/` | student documentation, in French |
+| `docs/` | student documentation and corrected exam exercises, in French |
 | `examples/` | sample programs |
 
-A new file in `src/algo/` must also be added to the list in `web/worker.js`.
+A new file in `src/algo/` must also be added to the list in `web/worker.js`, and a new built-in function to the words the
+editor suggests, in `web/common.js`.
 
 ### The website
 

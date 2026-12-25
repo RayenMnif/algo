@@ -1,5 +1,5 @@
 import sys
-from math import log, pi, sqrt
+from math import ceil, floor, log, pi, sqrt
 from random import randint
 from re import findall
 
@@ -77,11 +77,13 @@ def setup_global_env():
         return NumberVal(log(x))
 
     def alea(a, b):
-        if b < a: Error(f"Aléa(a, b) : 'a' doit être inférieur ou égal à 'b', et non Aléa({a}, {b})")
-        return NumberVal(randint(int(a), int(b)))
+        low, high = ceil(a), floor(b)
+        if low > high: Error(f"Aléa(a, b) : aucun entier entre {a} et {b}")
+        return NumberVal(randint(low, high))
 
     env.assignVar("arrondi", native("Arrondi(x)", [NumberValue], lambda x: NumberVal(round(x))))
     env.assignVar("racine_carre", native("Racine_carré(x)", [NumberValue], racine_carre))
+    env.assignVar("racine_carree", env.variables["racine_carre"]) # a common spelling
     env.assignVar("ln", native("Ln(x)", [NumberValue], ln))
     env.assignVar("ent", native("Ent(x)", [NumberValue], lambda x: NumberVal(int(x))))
     env.assignVar("abs", native("Abs(x)", [NumberValue], lambda x: NumberVal(abs(x))))
@@ -91,8 +93,19 @@ def setup_global_env():
     env.assignVar("long", native("Long(ch)", [StringValue], lambda ch: NumberVal(len(ch))))
     env.assignVar("pos", native("Pos(ch1, ch2)", [StringValue, StringValue], lambda ch1, ch2: NumberVal(ch2.find(ch1))))
     env.assignVar("majus", native("Majus(ch)", [StringValue], lambda ch: StringVal(ch.upper())))
-    env.assignVar("sous_chaine", native("Sous_chaîne(ch, d, f)", [StringValue, INTEGER, INTEGER], lambda ch, d, f: StringVal(ch[d:f])))
-    env.assignVar("effacer", native("Effacer(ch, d, f)", [StringValue, INTEGER, INTEGER], lambda ch, d, f: StringVal(ch[:d] + ch[f:])))
+    def check_slice(name, d, f):
+        if not 0 <= d <= f: Error(f"{name}(ch, d, f) : il faut 0 ≤ d ≤ f, et non d = {d}, f = {f}")
+
+    def sous_chaine(ch, d, f):
+        check_slice("Sous_chaîne", d, f)
+        return StringVal(ch[d:f])
+
+    def effacer(ch, d, f):
+        check_slice("Effacer", d, f)
+        return StringVal(ch[:d] + ch[f:])
+
+    env.assignVar("sous_chaine", native("Sous_chaîne(ch, d, f)", [StringValue, INTEGER, INTEGER], sous_chaine))
+    env.assignVar("effacer", native("Effacer(ch, d, f)", [StringValue, INTEGER, INTEGER], effacer))
 
     # --- conversions ---
     def valeur(ch):

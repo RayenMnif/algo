@@ -2,12 +2,8 @@ from collections import deque
 from algo.errors import Error
 from algo.lexer import *
 from algo.nodes import *
-from algo.values import FileValue, MatriceValue, RecordValue, TableauValue, Type, VarValues
+from algo.values import FileValue, MatriceValue, NumberVal, RecordValue, StringVal, TableauValue, Type, VarValues
 
-
-# a "selon" case ends where the next one starts, and a case starts with a value
-# shortcut: "x <- 3" then "-1 :" reads as 3 - 1, marking line ends in the lexer would fix it if negative cases matter
-CASE_END = [TT_Entier, TT_Reel, TT_String, TT_BinaryOperator, TT_else, TT_finselon]
 
 # what ends a block -> what opens it
 CLOSERS = {TT_finsi: "Si", TT_elif: "Si", TT_else: "Si", TT_finselon: "Selon", TT_fintanque: "Tant que",
@@ -22,6 +18,8 @@ BEFORE_VALUE = [TT_Asignment, TT_BinaryOperator, TT_BooleanOperator, TT_Non, TT_
 
 
 class Parser:
+    for_line = None # of the last 'Pour'
+
     def __init__(self, code: str) -> None:
         self.tokens = deque(Lexer(code).tokinze())
         self.first = self.last = self.tokens[0] # self.last: the token read by the last advance()
@@ -111,6 +109,7 @@ class Parser:
         start = self.tokens[0]
         statement = self.parse_expression()
         statement.line = start.line
+        if statement.type == NodeCallExpresstion: statement.alone = True
         # the prompt shows the value of an expression typed alone
         if start is not self.first or self.tokens[0].type != TT_EOF: self.check_statement(statement, start.line)
         if self.tokens[0].type == TT_Comma: self.last_comma_line = self.advance().line # T[0] ← 1, T[1] ← 2
@@ -156,7 +155,7 @@ class Parser:
 
     def parse_comparison_expression(self) -> Expression:
         left = self.parse_boolean_level(["<", "<=", ">", ">=", "=", "!="], self.parse_additive_expressions)
-        if not self.next_is(TT_BooleanOperator, ["appartient"]): return left
+        if not self.next_is(TT_BooleanOperator, ["appartient", "dans"]) or not self.continues_expression(): return left
         self.advance()
         if self.tokens[0].type not in [TT_OpenBrace, TT_OpenSet]: self.missing("un intervalle [1..9] ou un ensemble {1, 2} après '∈'")
         opening = self.advance().type
@@ -176,28 +175,44 @@ class Parser:
             choices.append((first, last))
         return choices
 
+    def continues_expression(self) -> bool:
+        """ a new line with a ':' is the next Selon case, even if it starts with '-' """
+        first = self.tokens[0]
+        if first.line == self.last.line: return True
+        for token in self.tokens:
+            if token.line != first.line: break
+            if token.type == TT_Colon: return False
+        return True
+
     def parse_boolean_level(self, operators: list[str], parse_operand) -> Expression:
         left = parse_operand()
-        while self.next_is(TT_BooleanOperator, operators):
+        while self.next_is(TT_BooleanOperator, operators) and self.continues_expression():
             op = self.advance().value
             left = BooleanOperation(left, parse_operand(), op)
         return left
 
     def parse_additive_expressions(self) -> Expression:
         left = self.parse_multiplicitive_expressions()
-        while self.next_is(TT_BinaryOperator, ["+", "-"]):
+        while self.next_is(TT_BinaryOperator, ["+", "-"]) and self.continues_expression():
             operator = self.advance().value
             right = self.parse_multiplicitive_expressions()
             left = BinaryOperation(left, right, operator)
         return left
 
     def parse_multiplicitive_expressions(self) -> Expression:
-        left = self.parse_call_expression()
-        while self.next_is(TT_BinaryOperator, ["*", "/", "mod", "div"]):
+        left = self.parse_power_expression()
+        while self.next_is(TT_BinaryOperator, ["*", "/", "mod", "div"]) and self.continues_expression():
             operator = self.advance().value
-            right = self.parse_call_expression()
+            right = self.parse_power_expression()
             left = BinaryOperation(left, right, operator)
         return left
+
+    def parse_power_expression(self) -> Expression:
+        """ as in maths: 2 ^ 3 ^ 2 is 2 ^ 9, and -2 ^ 2 is -4 """
+        base = self.parse_call_expression()
+        if not self.next_is(TT_BinaryOperator, ["^"]) or not self.continues_expression(): return base
+        self.advance()
+        return BinaryOperation(base, self.parse_power_expression(), "^")
 
     def parse_access(self) -> Expression:
         """ T[i], M[i, j], e.nom, and any chain of them: T[i].notes[0] """
@@ -209,11 +224,15 @@ class Parser:
 
     def parse_call_expression(self) -> Expression:
         callee = self.parse_access()
-        if self.tokens[0].type == TT_OpenParen and callee.type == NodeIndentifier:
+        if self.tokens[0].type == TT_OpenParen and callee.type == NodeIndentifier and not self.starts_step():
             self.advance()
             args = self.parse_args()
             return CallExpresstion(callee, args)
         return callee
+
+    def starts_step(self) -> bool:
+        """ Pour i de 0 à n (Pas = 2): this is not a call of n """
+        return self.last.line == self.for_line and self.tokens[1].type == TT_pas and self.tokens[2].value == "="
 
     def parse_indexes(self, target: Expression) -> list[Expression]:
         if self.tokens[0].type == TT_CloseBrace: Error(f"il manque l'indice de la case : {label(target)}[i]", self.last.line)
@@ -254,17 +273,38 @@ class Parser:
         if self.tokens[0].type == TT_faire: self.advance()
         cases = []
         else_case = None
-        while self.tokens[0].type not in [TT_else, TT_finselon]:
+        while not self.ends_cases():
             self.check_open(opening, "Fin Selon")
             choices = self.parse_choices()
             self.expect(TT_Colon, "':' après les valeurs du 'Selon'")
-            cases.append((choices, self.parse_block_statement(CASE_END, opening, "Fin Selon")))
+            label_line = self.last.line
+            block = BlockStatemnt([])
+            while not self.ends_cases() and not self.starts_case(label_line):
+                self.check_open(opening, "Fin Selon")
+                block.body.append(self.parse_statement())
+            cases.append((choices, block))
         if self.tokens[0].type == TT_else:
             self.advance()
             if self.tokens[0].type == TT_Colon: self.advance()
             else_case = self.parse_block_statement([TT_finselon], opening, "Fin Selon")
         self.advance()
         return Selon(selector, cases, else_case)
+
+    def ends_cases(self) -> bool:
+        """ "Fin Selon", "Sinon", or "Autres :" which means the same as "Sinon" """
+        first = self.tokens[0]
+        if first.type == TT_Indentifier and fold(first.value) == "autres" and self.tokens[1].type == TT_Colon: first.type = TT_else
+        return first.type in [TT_else, TT_finselon]
+
+    def starts_case(self, label_line: int) -> bool:
+        """ a value, or a new line with a ':', is the next case of the 'Selon' """
+        first = self.tokens[0]
+        if first.type in [TT_Entier, TT_Reel, TT_String, TT_BinaryOperator]: return True # no statement starts with a value
+        if first.line <= label_line or first.type not in [*NAMES, TT_Null, TT_OpenParen]: return False
+        for token in self.tokens:
+            if token.line != first.line: break
+            if token.type == TT_Colon: return True
+        return False
 
     def parse_tantque_loop(self):
         opening = self.advance()
@@ -282,15 +322,18 @@ class Parser:
 
     def parse_for_loop(self):
         opening = self.advance()
+        self.for_line = opening.line
         name = self.parse_name("la variable après 'Pour'")
         if not self.skip_word("de"): self.missing(f"'de' : Pour {name} de 1 à 10 Faire")
         interval = [self.parse_additive_expressions()]
         if not self.skip_word("a"): self.missing(f"'à' : Pour {name} de 1 à 10 Faire")
         interval.append(self.parse_additive_expressions())
+        in_parens = self.tokens[0].type == TT_OpenParen and self.advance() # (Pas = 2)
         if self.tokens[0].type == TT_pas:
             self.advance()
             if self.next_is(TT_BooleanOperator, ["="]): self.advance()
             interval.append(self.parse_additive_expressions())
+            if in_parens: self.expect(TT_CloseParen, "la parenthèse fermante ')' après le pas")
         self.expect(TT_faire, "'Faire' à la fin de la ligne du 'Pour'")
         statement = self.parse_block_statement([TT_finpour], opening, "Fin Pour")
         self.advance()
@@ -410,10 +453,10 @@ class Parser:
 
     def parse_primary_expressions(self) -> Expression:
         token_type = self.tokens[0].type
-        if token_type == TT_Reel: return Reel(float(self.advance().value))
-        if token_type == TT_Entier: return Entier(int(self.advance().value))
+        if token_type == TT_Reel: return Reel(NumberVal(float(self.advance().value)))
+        if token_type == TT_Entier: return Entier(NumberVal(int(self.advance().value)))
         elif token_type in NAMES: return Indentifier(self.advance().value)
-        elif token_type == TT_String: return String(self.advance().value)
+        elif token_type == TT_String: return String(StringVal(self.advance().value))
         elif token_type == TT_OpenParen:
             self.advance()
             value = self.parse_expression()
@@ -421,7 +464,7 @@ class Parser:
             return value
         elif token_type == TT_BinaryOperator and self.tokens[0].value == "-":
             self.advance()
-            return BinaryOperation(Entier(0), self.parse_call_expression(), "-")
+            return BinaryOperation(Entier(NumberVal(0)), self.parse_power_expression(), "-")
         elif token_type == TT_if:
             return self.parse_if_expression()
         elif token_type == TT_selon: return self.parse_selon()

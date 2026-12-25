@@ -1,26 +1,13 @@
 # Nodes
 NodeDSCall = "DataStructureCall"
-NodeReturn = "Retourner"
 NodeString = "ChaineDeCaractere"
-NodeLoopTantqueRepeter = "Boucle"
-NodeForLoop = "BouclePour"
-NodeBlockStatement = "BlockStatemnt"
-NodeIfStatement = "IfStatment"
 NodeCallExpresstion = "CallExpresstion"
-NodeNull = "Nulle"
-NodeProgram = "Program"
-NodeBinaryOperation = "BinaryOperation"
-NodeAssignment = "Assignment"
 NodeReel = "Réel"
 NodeEntier = "Entier"
 NodeBooleanOperation = "BooleanOperation"
 NodeIndentifier = "Indentifier"
 NodeFunction = "Fonction"
 NodeProcedure = "Procedure"
-NodeNot = "Non"
-NodeBelongs = "Appartient"
-NodeSelon = "Selon"
-NodeDeclaration = "Declaration"
 NodeField = "Champ"
 
 # what can receive a value
@@ -35,6 +22,7 @@ def label(target) -> str:
 
 
 class Statement:
+    type = None # only the nodes that are compared by type have one
     line = None # set by the parser on the statements and the conditions, for the error messages
     def __init__(self, type: str) -> None:
        self.type = type
@@ -46,17 +34,14 @@ class Expression(Statement):
 class Program(Statement):
     def __init__(self, body: list[Statement]) -> None:
         self.body = body
-        super().__init__(NodeProgram)
 
 class BlockStatemnt(Statement):
     def __init__(self, body: list[Statement]) -> None:
         self.body = body
-        super().__init__(NodeBlockStatement)
 
 class ReturnStatement(Statement):
     def __init__(self, value: Expression) -> None:
         self.value = value
-        super().__init__(NodeReturn)
 
 class BooleanOperation(Expression):
     def __init__(self, LeftOp: Expression, RightOp: Expression, Op: str) -> None:
@@ -72,23 +57,23 @@ class BinaryOperation(Expression):
         self.LeftOp = LeftOp
         self.RightOp = RightOp
         self.op = Op
-        super().__init__(NodeBinaryOperation)
 
 
+# a literal holds the runtime value itself: it never changes, so a loop does not create it again
 class Reel(Expression):
-    def __init__(self, value: float) -> None:
+    def __init__(self, value: "NumberVal") -> None:
         self.value = value
         super().__init__(NodeReel)
 
 class Entier(Expression):
-    def __init__(self, value: int) -> None:
+    def __init__(self, value: "NumberVal") -> None:
         self.value = value
         super().__init__(NodeEntier)
 
 
 
 class String(Expression):
-    def __init__(self, value: str) -> None:
+    def __init__(self, value: "StringVal") -> None:
         self.value = value
         super().__init__(NodeString)
 
@@ -100,14 +85,12 @@ class Indentifier(Expression):
 
 class Assignment(Expression):
     def __init__(self, var: Expression, value: Expression) -> None:
-        super().__init__(NodeAssignment)
         self.var = var
         self.value = value
 
 
 class Null(Expression):
     def __init__(self, name: str) -> None:
-        super().__init__(NodeNull)
         self.name = name
 
 
@@ -130,14 +113,12 @@ class Procedure(Statement):
 
 class ifStatement(Expression):
     def __init__(self, cases: list[Expression],  else_case: BlockStatemnt | None) -> None:
-        super().__init__(NodeIfStatement)
         self.cases = cases
         self.else_case = else_case
 
 
 class loopTantqueRepeter(Statement):
     def __init__(self, condition: Expression, stmnt: BlockStatemnt, tant_que: bool) -> None:
-        super().__init__(NodeLoopTantqueRepeter)
         self.condition = condition
         self.stmnt = stmnt
         self.tant_que = tant_que
@@ -145,13 +126,13 @@ class loopTantqueRepeter(Statement):
 
 class forLoop(Statement):
     def __init__(self,var_name: str, interval: list[Expression], stmnt: BlockStatemnt) -> None:
-        super().__init__(NodeForLoop)
         self.var_name = var_name
         self.interval = interval
         self.stmnt = stmnt
 
 
 class CallExpresstion(Expression):
+    alone = False # set by the parser when the call is a whole statement: its value is not used
     def __init__(self,callee: Expression, args: list[Expression]) -> None:
         super().__init__(NodeCallExpresstion)
         self.callee = callee
@@ -175,21 +156,18 @@ class Field(Expression):
 
 class Not(Expression):
     def __init__(self, value: Expression) -> None:
-        super().__init__(NodeNot)
         self.value = value
 
 
 class Belongs(Expression):
     """ value ∈ choices, each choice is (first, last), the same expression twice for a single value """
     def __init__(self, value: Expression, choices: list[tuple[Expression, Expression]]) -> None:
-        super().__init__(NodeBelongs)
         self.value = value
         self.choices = choices
 
 
 class Selon(Statement):
     def __init__(self, selector: Expression, cases: list[tuple[list, BlockStatemnt]], else_case: BlockStatemnt | None) -> None:
-        super().__init__(NodeSelon)
         self.selector = selector
         self.cases = cases
         self.else_case = else_case
@@ -197,5 +175,4 @@ class Selon(Statement):
 
 class Declaration(Statement):
     def __init__(self, variables: list[tuple[str, str, bool]]) -> None:
-        super().__init__(NodeDeclaration)
         self.variables = variables

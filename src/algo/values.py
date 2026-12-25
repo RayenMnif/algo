@@ -44,10 +44,8 @@ class Type:
 
 
 class RunTime:
+    type: str # one per class
     value = None # for the functions, which have none
-
-    def __init__(self, type: str) -> None:
-        self.type = type
 
 
 def describe(value: RunTime) -> str:
@@ -62,9 +60,9 @@ def count(arguments: int) -> str:
 
 
 class NumberVal(RunTime):
+    type = NumberValue
     def __init__(self, value: float | int) -> None:
         self.value = value
-        super().__init__(NumberValue)
     def __repr__(self) -> str:
         return f"{self.value}"
 
@@ -75,32 +73,30 @@ def to_number(text: str) -> NumberVal | None:
 
 
 class NullVal(RunTime):
-    def __init__(self) -> None:
-        self.value = None
-        super().__init__(NullValue)
+    type = NullValue
     def __repr__(self) -> str:
         return f"Nulle"
 
 
 class BooleanVal(RunTime):
+    type = BooleanValue
     def __init__(self, value: bool) -> None:
-        super().__init__(BooleanValue)
         self.value = value
     def __repr__(self) -> str:
         return "vrai" if self.value else "faux"
 
 
 class NativeFnVal(RunTime):
+    type = NativeFnvalue
     def __init__(self, call) -> None:
-        super().__init__(NativeFnvalue)
         self.call = call
     def __repr__(self) -> str:
         return f"{self.call}"
 
 
 class FunctionVal(RunTime):
+    type = FunctionValue
     def __init__(self, name: str, param : list[tuple[str]], body: BlockStatemnt, return_type: Type, env) -> None:
-        super().__init__(FunctionValue)
         self.name = name
         self.param = param
         self.return_type = return_type
@@ -111,8 +107,8 @@ class FunctionVal(RunTime):
 
 
 class ProcedureVal(RunTime):
+    type = ProcedureValue
     def __init__(self, name: str, param : list[tuple[str]], body: BlockStatemnt, env) -> None:
-        super().__init__(ProcedureValue)
         self.name = name
         self.param = param
         self.env = env
@@ -122,16 +118,16 @@ class ProcedureVal(RunTime):
 
 
 class StringVal(RunTime):
+    type = StringValue
     def __init__(self, value: str) -> None:
-        super().__init__(StringValue)
         self.value = value
     def __repr__(self) -> str:
         return f"{self.value}"
 
 
 class MatriceVal(RunTime):
+    type = MatriceValue
     def __init__(self, value: list[list[RunTime]], cells: Type | None = None) -> None:
-        super().__init__(MatriceValue)
         self.value = value
         self.cells = cells
     def __repr__(self) -> str:
@@ -139,8 +135,8 @@ class MatriceVal(RunTime):
 
 
 class TableauVal(RunTime):
+    type = TableauValue
     def __init__(self, value: list[RunTime], cells: Type | None = None) -> None:
-        super().__init__(TableauValue)
         self.value = value
         self.cells = cells
     def __repr__(self) -> str:
@@ -148,8 +144,8 @@ class TableauVal(RunTime):
 
 
 class RecordVal(RunTime):
+    type = RecordValue
     def __init__(self, value: dict[str, RunTime]) -> None:
-        super().__init__(RecordValue)
         self.value = value
     def __repr__(self) -> str:
         return f"{self.value}"
@@ -157,10 +153,11 @@ class RecordVal(RunTime):
 
 class FileVal(RunTime):
     """ a text file, or a file of values ("rb", "wb", "ab") with one JSON value per line """
-    def __init__(self, cells: Type | None = None) -> None:
-        super().__init__(FileValue)
+    type = FileValue
+    def __init__(self, cells: Type | None = None, is_text: bool = False) -> None:
         self.value = self # what the native functions receive
         self.cells = cells
+        self.is_text = is_text # declared "Texte": no "b" modes
         self.name = ""
         self.mode = None # when the file is closed
     def __repr__(self) -> str:
@@ -171,6 +168,8 @@ class FileVal(RunTime):
             Error(f"le mode '{mode}' n'existe pas : \"r\", \"w\" ou \"a\" pour un fichier texte, \"rb\", \"wb\" ou \"ab\" pour un fichier de données")
         if self.cells and "b" not in mode:
             Error(f"ce n'est pas un fichier texte, le mode doit être \"{mode}b\"")
+        if self.is_text and "b" in mode:
+            Error(f"ce n'est pas un fichier de données, le mode doit être \"{mode[0]}\"")
         if self.mode: self.close()
         # the folder is ignored: "D:\Bac\Notes.dat" of an exam works on any computer
         self.name = split(r"[/\\]", path)[-1]
@@ -181,6 +180,7 @@ class FileVal(RunTime):
             else: self.handle = open(self.name, mode[0], encoding="utf-8")
         except FileNotFoundError: Error(f"le fichier '{self.name}' n'existe pas dans le dossier courant")
         except UnicodeDecodeError: Error(f"le fichier '{self.name}' n'est pas un texte UTF-8")
+        except ValueError: Error("le nom du fichier contient un caractère interdit")
         except OSError as error: Error(f"impossible d'ouvrir le fichier '{self.name}' ({error.strerror})")
         self.mode = mode
 
@@ -266,13 +266,13 @@ def default_value(type: Type) -> RunTime:
     if type.kind == StringValue: return StringVal("")
     if type.kind == BooleanValue: return BooleanVal(False)
     if type.kind == RecordValue: return RecordVal({name: default_value(field) for name, field in type.fields.items()})
-    if type.kind == FileValue: return FileVal(type.cells)
+    if type.kind == FileValue: return FileVal(type.cells, fold(type.name) == "texte")
     if type.kind == TableauValue: return TableauVal([new_cell(type.cells)], type.cells)
     if type.kind == MatriceValue: return MatriceVal([[new_cell(type.cells)]], type.cells)
     return NullVal()
 
 
 def new_cell(type: Type | None) -> RunTime:
-    """ a cell is empty at first, unless it has fields or cells of its own to fill """
-    filled = type and type.kind in [RecordValue, TableauValue, MatriceValue, FileValue]
+    """ a cell is empty at first, unless it has fields or cells of its own to fill, or Lire must know that it holds a string """
+    filled = type and type.kind in [StringValue, RecordValue, TableauValue, MatriceValue, FileValue]
     return default_value(type) if filled else NullVal()

@@ -1,7 +1,10 @@
 """ run from the root of the project with: python3 -m unittest discover tests """
+import base64
 import glob
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -164,6 +167,17 @@ PROGRAMS = {
     "exam": (EXAM, "vrai faux"),
     "selon": (SELON + "calcul('+', 2, 3) calcul('x', 2, 3) calcul('7', 0, 0) calcul('-', 0, 0)", "5\n6\nfait\nchiffre\ninconnu"),
     "selon without a match": ("Selon 4\n1, 2 : Écrire('a')\n5 .. 9 : Écrire('b')\nFinSelon\nÉcrire('ok')", "ok"),
+    "selon negative cases": ("Selon -2\n-1 : Écrire('a')\n-2 : Écrire('b')\nSinon : Écrire('c')\nFin Selon", "b"),
+    "selon computed cases": ("a <- 2\nSelon a\n1 : Écrire('un')\na : Écrire('a')\nFin Selon", "a"),
+    "selon boolean and null cases": ("Selon faux\nvrai : Écrire('v')\nfaux : Écrire('f')\nFin Selon\nSelon nulle\n1 : Écrire('un')\nnulle : Écrire('n')\nFin Selon", "f\nn"),
+    "selon cases on one line": ("Selon 'b'\n'a' : Écrire(1) 'b' : Écrire(2)\nFin Selon\nSelon 7 1 .. 5 : Écrire(1) 6 .. 9 : Écrire(2) Fin Selon", "2\n2"),
+    "selon list over two lines": ("Selon 4\n1 : Écrire('a')\n2, 3,\n4 : Écrire('b')\nFin Selon", "b"),
+    "selon inside a si inside a selon": ("Selon 1\n1 :\nSi 1 = 1 Alors Selon 2 2 : Écrire('b') Fin Selon Fin Si\n2 : Écrire('c')\nFin Selon", "b"),
+    "selon negative case after a value": ("Selon -1\n1 : x ← 3\n-1 : Écrire('neg')\nFin Selon", "neg"),
+    "booleans are not numbers": ("Écrire(vrai = 1, faux = 0, vrai = vrai, 1 = 1.0)", "fauxfauxvraivrai"),
+    "conditions can span lines": ("x <- 1\nSi x = 1\nEt x > 0 Alors Écrire('ok') Fin Si", "ok"),
+    "slices stop at the end of the string": ("Écrire(Sous_chaine('Hello', 2, 100), Effacer('Hello', 3, 100))", "lloHel"),
+    "alea with real bounds": ("Écrire(Aléa(1.9, 2.0))", "2"),
     "pour counts down": ("Pour i de 5 à 1 Pas = -2 Faire Écrire(i) FinPour\nPour i de 1 à 5 Pas -1 Faire Écrire(i) FinPour", "5\n3\n1"),
     "non": ("a ← 4\nÉcrire(Non (a = 4), Non a = 5 Et a ≥ 4)", "fauxvrai"),
     "appartient": ("Écrire(3 ∈ [1..9], 'b' ∈ {'a', 'c'}, 4 Appartient {1, 3 .. 5})", "vraifauxvrai"),
@@ -185,6 +199,11 @@ PROGRAMS = {
     "a function is not a value": ("ecrire(long = 4)", "faux"),
     "file saved by Windows with a BOM": ("\ufeffecrire(1)", "1"),
     "ln": ("Écrire(Ln(1))", "0.0"),
+    "chaine cells start as strings": ("Tab = Tableau de 5 Chaîne\nAlgorithme A\nT : Tab\nDébut\nT[2] ← T[0] + 'b'\nÉcrire(T)\nFin", "[, , b]"),
+    "@ with an empty cell": ("procedure q(@a : entier, @b : reel)\ndebut\na <- a + 1\nb <- b + 1\nfin\n" + in_procedure("q(T[0], T[1])\necrire(T)"), "[1, 1.0]"),
+    "pas between parentheses": ("n ← 4\nPour i de 0 à n (Pas = 2) Faire Écrire(i) Fin Pour\nPour i de Long('ab') à 0 (Pas = -2) Faire Écrire(i) Fin Pour", "0\n2\n4\n2\n0"),
+    "other spellings": ("Écrire(Racine_carrée(9), 1 <> 2, 'b' dans ['a' .. 'z'])\nautres ← 5\nSelon autres\n1 : Écrire('un')\nAutres : Écrire('a')\nFin Selon", "3.0vraivrai\na"),
+    "power": ("Écrire(2 ^ 3 ^ 2, ' ', 2 ** 3 * 2, ' ', -2 ^ 2, ' ', 2 ^ -1, ' ', 9 ^ 0.5, ' ', 1 ^ 10000000)", "512 16 -4 0.5 3.0 1"),
     "entier accepted as reel": ("fonction f(x : reel) : reel\ndebut\nretourner x / 2\nfin\necrire(f(valeur('5')))", "2.5"),
 }
 
@@ -208,6 +227,7 @@ ERRORS = {
     "ch ← 'ab'\nch[0] ← 'z'": (2, "nouvelle chaîne"),
     "ch ← 'ab'\nÉcrire(ch[2])": (2, "de 0 à 1"),
     "Selon 3\n1 : Écrire(1)": (1, "il manque 'Fin Selon'"),
+    "Selon 2\n1 : Écrire('a')\n2 Écrire('b')\nFin Selon": (3, "il manque ':'"),
     # the line of the block that stays open, not the end of the program
     "x ← 1\nSi x = 1 Alors\nÉcrire(x)\n\n": (2, "il manque 'Fin Si' à la fin du programme"),
     "Pour i de 1 à 3 Faire\nÉcrire(i)\nFinSi": (1, "il manque 'Fin Pour' avant 'FinSi' de la ligne 3"),
@@ -229,10 +249,24 @@ ERRORS = {
     RECORD + "Écrire(e)": (6, "ses champs un par un"),
     "Ouvrir('absent.txt', F, 'r')": (1, "le fichier 'absent.txt' n'existe pas"),
     "Ouvrir('a.txt', F, 'w')\nLire(F, x)": (2, "ouvert en écriture"),
+    "F : Texte\nOuvrir('a.txt', F, 'wb')": (2, "pas un fichier de données"),
+    "Écrire(Aléa(1.9, 1.95))": (1, "aucun entier entre"),
+    "Écrire(Sous_chaine('Hello', -2, 5))": (1, "0 ≤ d ≤ f, et non d = -2"),
+    "Écrire(Effacer('Hello', 4, 2))": (1, "0 ≤ d ≤ f, et non d = 4"),
+    "Procédure p()\nDébut\nRetourner 3\nFin\np()": (3, "seulement dans une fonction"),
     FACT + "n <- 5\necrire(fact(N))": (FACT.count("\n") + 2, "la variable 'N' n'existe pas, vouliez-vous dire 'n' ?"),
     "x ← 3²": (1, "le symbole '²' n'existe pas"),
     "M = Tableau de 3 lignes": (1, "il manque '*'"),
     "f ← 1\nPour i de 1 à 200 Faire f ← f * i Fin Pour\nx ← f * 1.5": (3, "le résultat est trop grand"),
+    "procedure p()\ndebut\necrire(1)\nfin\nx ← p()": (5, "'p' est une procédure, elle ne retourne rien"),
+    "x ← Fermer(F)": (1, "la variable 'F' n'existe pas"),
+    "x ← Écrire(1)": (1, "'Écrire' est une procédure, elle ne retourne rien"),
+    "x ← 1.5\nPour i de 1 à 11 Faire x ← x * x Fin Pour": (2, "le résultat est trop grand"),
+    "x ← 9 ^ 9 ^ 9": (1, "le résultat est trop grand"),
+    "x ← 0 ^ -1": (1, "division par zéro"),
+    "x ← (-8) ^ 0.5": (1, "un nombre négatif n'a pas de puissance 0.5"),
+    "Ouvrir(Chr(0), F, 'w')": (1, "contient un caractère interdit"),
+    "n ← 4\nPour i de 0 à n (Pas = 2 Faire Écrire(i) Fin Pour": (2, "après le pas"),
     "Écrire(Chr(55296))": (1, "aucun caractère n'a le code 55296"),
     "Pour i de 0 à 3 Pas 1.5 Faire Écrire(i) Fin Pour": (1, "doit être un entier différent de 0, et non 1.5"),
     "fonction f() : entier\ndebut\nretourner 2.5\nfin\necrire(f())": (3, "doit retourner un entier, et non le nombre 2.5"),
@@ -314,8 +348,58 @@ class TestAlgo(unittest.TestCase):
         files = {name for name in os.listdir(os.path.join(ROOT, "src", "algo")) if name.endswith(".py")}
         self.assertEqual({*listed}, files - {"cli.py", "__init__.py", "__main__.py"})
 
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_completion(self):
+        """ the words the editor suggests, for a program and a caret written | """
+        with open(os.path.join(ROOT, "src", "algo", "builtins.py"), encoding="utf-8") as builtins:
+            names = [name for name in re.findall(r'assignVar\("(\w{3,})"', builtins.read()) if name != "racine_carree"]
+        cases = {name[:-1] + "|": name for name in names}
+        cases |= {"somme <- 0\nEcrire(so|": "somme", "Tan|": "tantque", "fpo|": "finpour", "fin tant q|": "fintantque", "P = Enregistrement\n  nom, age : Entier\nFin\nx.|": "age", "x <- 3.|": None, "ecrire(1) # lon|": None, 'x <- "lon|': None, "Fonction lon|": None, "x <- |": None,
+                  "N <- 5\nn <- 2\nEcrire(n|": "n"}
+        # what Enter writes depends on the place of the caret
+        records = "Eleve = Enregistrement\n  nom : Chaine\nFin\nPoint = Enregistrement\n  nord, y : Reel\nFin\nTab = Tableau de 9 Eleve\n"
+        function = "Fonction F(note : Reel) : Reel\nDebut\n  nombre <- 1\n  Retourner nombre\nFin\n"
+        first = {"Pour i de 0 a 3 Faire\n  fi|": "finpour", "Pour i de 0 a 3 Faire\n  Si i = 1 Alors\n    fi|": "finsi",
+                 "Pour i de 0 a 3 Faire\n  Si i = 1 Alors\n  Fin Si\n  fin|": "finpour", "Algorithme A\nDebut\n  x <- 1\nfi|": "fin",
+                 "Repeter\n  x <- 1\nj|": "jusqua", "Algorithme A\nn : Entier\nd|": "debut", "Si x > 3 a|": "alors",
+                 "Tant que x > 3 f|": "faire", "faute <- 1\nSi f|": "faute", "Algorithme A\nn : e|": "entier", "x <- r|": "racine_carre",
+                 records + "Algorithme A\nT : Tab\nDebut\nT[0].n|": "nom", records + "Algorithme A\nn : Entier\np : Point\nDebut\nn <- p.n|": "nord",
+                 records + "Algorithme A\na : El|": "eleve", function + "Algorithme A\nDebut\nnatif <- 1\nEcrire(no|": None,
+                 "nb <- 1\nna <- 2\nEcrire(n|": "na", "Procedure Poser(x : Entier)\nDebut\nFin\nAlgorithme A\nDebut\npo|": "poser",
+                 "Si a = 1 Alors\nfin|": "finsi", "Si a = 1 Alors\nFin Si\nfin|": None, "x <- N|": None,
+                 "Pour i de 0 a 3 Faire Ecrire(i) f|": "finpour", "Si a = 1 Alors Ecrire(a) fi|": "finsi", "Si a = 1 Alors Ecrire(a) sin|": "sinonsi",
+                 "Pour i de 0 a 3 Faire Si i = 1 al|": "alors", "Repeter x <- 1 ju|": "jusqua",
+                 "Si a = 1 Alors\nSinon Si a = 2 al|": "alors", "Pour i de 0 a 3 Faire Si i = 1 Alors Lire(i) Fin Si f|": "finpour",
+                 "Somme <- 0\nEcrire(somme|": "somme", "N <- 5\nn <- 2\nEcrire(n|": None, "Algorithme A\nT : Tab|": None,
+                 "nb <- 5\nT : Tableau de n|": "nb", "nb <- 5\nT : Tableau de nb lignes * n|": "nb", "nb <- 5\nT : Tableau de nb e|": "entier",
+                 "a <- 1\nPour i de 0 à|": None, "Pour i de 0 à 3 Faire\n  x <- a|": "arrondi", 'somme <- 0\nEcrire("Somme du tableau de notes : ", so|': "somme",
+                 records + 'Algorithme A\np : Point\nDebut\nEcrire("p : ", p.n|': "nord"}
+        script = """
+            globalThis.document = { documentElement: { dataset: {} }, getElementById: () => ({}) };
+            const [url, cases] = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            import(url).then(({ complete }) => console.log(JSON.stringify(cases.map((text) => {
+              const found = complete(text.replace("|", ""), text.indexOf("|"));
+              const words = found?.items.map(({ label }) => label.normalize("NFD").toLowerCase().replace(/[^a-z0-9_]/g, ""));
+              return [words, words?.[found.chosen]];
+            }))));"""
+        with open(os.path.join(ROOT, "web", "common.js"), "rb") as common: url = "data:text/javascript;base64," + base64.b64encode(common.read()).decode()
+        result = subprocess.run(["node", "-e", script], input=json.dumps([url, [*cases, *first]]), capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(result.stderr, "")
+        for (text, expected), (words, _) in zip(cases.items(), json.loads(result.stdout)):
+            with self.subTest(text):
+                if expected: self.assertIn(expected, words or [])
+                else: self.assertIsNone(words)
+        for (text, expected), (words, chosen) in zip(first.items(), json.loads(result.stdout)[len(cases):]):
+            with self.subTest(text): self.assertEqual(expected, chosen, words)
+
     def test_prompt_survives_an_error(self):
         self.assertIn(">> 5\n", algo(stdin="x <- 5\nzzz\necrire(x)\n").stdout.split("n'existe pas")[1])
+
+    def test_prompt_is_quiet_for_nothing(self):
+        result = algo(stdin="ecrire(1)\nhelp\n5\nquit\n")
+        self.assertNotIn("Nulle", result.stdout)
+        self.assertIn("1\n>> https://github.com/RayenMnif/algo/tree/main/docs\n>> 5\n>> ", result.stdout)
+        self.assertEqual(result.returncode, 0)
 
 
 if __name__ == "__main__":

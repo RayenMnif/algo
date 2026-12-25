@@ -18,9 +18,9 @@ p { margin: 0; }
 header p, small, #status { color: var(--muted); }
 header nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-left: auto; }
 header a { padding: .5rem 0; color: var(--muted); text-decoration: none; }
-header a:hover { color: var(--text); }
+header a:is(:hover, [aria-current]) { color: var(--text); }
 .bar { min-height: 3.25rem; background: var(--bar); }
-:is(a, button, textarea, pre):focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+:is(a, button, summary, textarea, pre):focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 
 button { min-height: 2.25rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: 6px; background: none;
          color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
@@ -33,4 +33,12 @@ button:hover:enabled { border-color: var(--muted); }
 .call { color: var(--call); } .string { color: var(--string); } .number { color: var(--number); }
 .error { display: block; color: var(--error); }
 
+/* keeps the header on one line on a phone */
+@media (max-width: 30rem) {
+  header, .bar { padding: .25rem 1rem; column-gap: .75rem; }
+  header { min-height: 0; }
+  header nav { column-gap: .75rem; }
+  header p, .github, header a[aria-current] { display: none; }
+  .logo svg { height: 1.75rem; }
+}
 @media (pointer: coarse) { button, header a { min-height: 2.75rem; } .icon { width: 2.75rem; } header a { padding: .625rem 0; } }

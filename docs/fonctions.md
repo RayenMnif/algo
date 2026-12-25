@@ -38,7 +38,7 @@ Lire(n)
 | `Abs(x)` | valeur absolue | `Abs(-5)` | `5` |
 | `Ent(x)` | partie entière (les décimales sont supprimées) | `Ent(4.7)` | `4` |
 | `Arrondi(x)` | entier le plus proche | `Arrondi(4.7)` | `5` |
-| `RacineCarré(x)` | racine carrée, toujours réelle | `RacineCarré(16)` | `4.0` |
+| `RacineCarré(x)`, `Racine_carrée(x)` | racine carrée, toujours réelle | `RacineCarré(16)` | `4.0` |
 | `Ln(x)` | logarithme népérien | `Ln(1)` | `0.0` |
 | `Aléa(a, b)` | entier au hasard entre `a` et `b` compris | `Aléa(1, 6)` | de `1` à `6` |
 
@@ -57,7 +57,8 @@ Le premier caractère porte le numéro 0.
 | `Sous_chaine(ch, d, f)` | caractères de `d` à `f - 1` | `Sous_chaine("Hello", 0, 2)` | `He` |
 | `Effacer(ch, d, f)` | `ch` sans les caractères de `d` à `f - 1` | `Effacer("Hello", 0, 2)` | `llo` |
 
-`Effacer` et `Majus` ne changent pas la chaîne de départ : ils en renvoient une nouvelle.
+Pour `Sous_chaine` et `Effacer`, il faut `0 ≤ d ≤ f`. Si `f` dépasse `Long(ch)`, ils s'arrêtent à la fin de
+la chaîne. `Effacer` et `Majus` ne changent pas la chaîne de départ : ils en renvoient une nouvelle.
 
 ## Conversions
 

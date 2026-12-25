@@ -1,5 +1,6 @@
 from collections import deque
 from difflib import get_close_matches
+from functools import lru_cache
 from unicodedata import normalize
 from algo.errors import Error
 
@@ -59,6 +60,7 @@ TT_finpour = "fin_pour"
 
 
 
+@lru_cache(4096) # the built-in functions are looked up by this name at each call
 def fold(word: str) -> str:
     """ one spelling for Répéter/repeter, FinSi/fin_si, Jusqu'à/jusqua... """
     letters = [c for c in normalize("NFD", word.lower()) if c.isalnum()]
@@ -83,6 +85,7 @@ KEYWORDS = {"div": TT_BinaryOperator,
             "et": TT_BooleanOperator,
             "non": TT_Non,
             "appartient": TT_BooleanOperator,
+            "dans": TT_BooleanOperator,
             "si": TT_if,
             "sinonsi": TT_elif,
             "sinon": TT_else,
@@ -112,6 +115,7 @@ SYMBOLS = {"←": ("<-", TT_Asignment),
            "≥": (">=", TT_BooleanOperator),
            "∈": ("appartient", TT_BooleanOperator),
            "–": ("-", TT_BinaryOperator),
+           "^": ("^", TT_BinaryOperator),
            ".": (".", TT_Dot),
            "{": ("{", TT_OpenSet),
            "}": ("}", TT_CloseSet)}
@@ -197,17 +201,26 @@ class Lexer:
                 src.popleft()
 
             elif  src[0] == "<":
-                if src[1] not in "-=":
+                if src[1] not in "-=>":
                     tokens.append(Token("<", TT_BooleanOperator))
                     src.popleft()
                 elif src[1] == "=":
                     tokens.append(Token("<=", TT_BooleanOperator))
                     src.popleft()
                     src.popleft()
+                elif src[1] == ">":
+                    tokens.append(Token("!=", TT_BooleanOperator, "<>"))
+                    src.popleft()
+                    src.popleft()
                 else:
                     tokens.append(Token("<-", TT_Asignment))
                     src.popleft()
                     src.popleft()
+
+            elif src[0] == src[1] == "*":
+                tokens.append(Token("^", TT_BinaryOperator, "**"))
+                src.popleft()
+                src.popleft()
 
             elif src[0] in ["+", "-", "*", "/"]:
                 tokens.append(Token(src[0], TT_BinaryOperator))

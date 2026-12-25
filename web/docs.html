@@ -28,19 +28,20 @@
   main p { margin: 1rem 0; }
   li { margin: .25rem 0; }
   pre, code { font-family: ui-monospace, monospace; }
-  :not(pre) > code { padding: .125rem .3rem; border-radius: 4px; background: var(--bar); font-size: .875em; }
+  :not(pre) > code { overflow-wrap: anywhere; padding: .125rem .3rem; border-radius: 4px; background: var(--bar); font-size: .875em; }
   pre { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; font-size: .9375rem; line-height: 1.6; tab-size: 4; }
   main > article > pre, figure { margin: 1rem 0; border: 1px solid var(--border); border-radius: 6px; }
   figure { overflow: hidden; }
   .bar { min-height: 0; padding-block: .375rem; font-size: .875rem; font-weight: 600; }
   pre + .bar { border-top: 1px solid var(--border); }
   .bar a { margin-left: auto; padding: .125rem 0; }
+  main summary { width: fit-content; padding: .5rem 1rem; border: 1px solid var(--border); border-radius: 6px; font-weight: 600; cursor: pointer; }
+  main summary:hover { border-color: var(--muted); }
   .table { overflow-x: auto; margin: 1rem 0; }
   table { border-collapse: collapse; }
   th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
   th { background: var(--bar); font-size: .875rem; }
 
-  @media (max-width: 30rem) { header p { display: none; } } /* keeps the header on one line */
   @media (min-width: 56rem) {
     #layout { display: grid; grid-template-columns: 18rem minmax(0, 1fr); align-items: start; }
     #toc { height: 100dvh; border: 0; border-right: 1px solid var(--border); }
@@ -57,10 +58,11 @@
 <body>
 <header>
   <a class="logo" href="./"><svg viewBox="8 11 294 136" role="img" aria-label="Algo"><path class="arrow" d="M93 88H17M33 72 17 88l16 16"/><path d="M50 51 64 20l40 88M136 20v88M213 56v56a26 26 0 0 1-47 15"/><circle cx="187" cy="82" r="26"/><circle cx="267" cy="82" r="26"/></svg></a>
-  <p>Documentation</p>
   <nav>
     <a href="./">Éditeur</a>
-    <a href="https://github.com/RayenMnif/algo">GitHub</a>
+    <a href="docs.html">Documentation</a>
+    <a href="docs.html?exercices">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
     <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
@@ -75,8 +77,12 @@
   import { highlight } from "./common.js";
 
   // The pages are the Markdown files of docs/, which the tests check. Titles become anchors, so two identical ones would clash.
-  const PAGES = ["README", "langage", "fonctions"];
+  const exercises = new URLSearchParams(location.search).has("exercices");
+  const PAGES = exercises ? ["exercices"] : ["README", "langage", "fonctions"];
   const toc = document.getElementById("toc"), menu = toc.querySelector("nav"), main = document.querySelector("main");
+
+  if (exercises) document.title = "Exercices du bac corrigés – Algo";
+  document.querySelector(`header a[href="docs.html${exercises ? "?exercices" : ""}"]`).ariaCurrent = "page";
 
   function element(tag, props, ...children) {
     const node = Object.assign(document.createElement(tag), props);
@@ -93,9 +99,10 @@
         menu.append(element("a", { href: `#${title.id}`, className: title.tagName === "H1" ? "title" : "" }, title.textContent));
       }
     }
-    // "langage.md#boucles" and "langage.md" are on this page
+    // "langage.md#boucles" and "langage.md" are on this page, or on the other one
     for (const link of page.querySelectorAll("a[href]")) {
-      link.setAttribute("href", link.getAttribute("href").replace(/^(\w+)\.md(#.*)?$/, (_, file, anchor) => anchor ?? `#${file}`));
+      link.setAttribute("href", link.getAttribute("href").replace(/^(\w+)\.md(#.*)?$/, (_, file, anchor) =>
+        (PAGES.includes(file) ? "" : file === "exercices" ? "docs.html?exercices" : "docs.html") + (anchor ?? `#${file}`)));
     }
     for (const table of page.querySelectorAll("table")) {
       const box = element("div", { className: "table" });

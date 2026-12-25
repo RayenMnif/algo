@@ -2,10 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Algo en ligne</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="common.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
   body { display: flex; flex-direction: column; min-height: 100dvh; }
 
@@ -25,9 +26,26 @@
   #code::selection { background: #3b6ea566; color: transparent; }
   #colors { position: absolute; top: 0; left: 0; }
 
+  /* The suggestions: a list under the word, or a row above the missing symbols, on a phone. */
+  #words { position: fixed; left: var(--left); top: var(--top); z-index: 2; max-height: min(16rem, var(--room, 16rem)); overflow: auto; border: 1px solid var(--muted); border-radius: 6px; background: var(--bg);
+           font: .875rem/1.5 ui-monospace, monospace; white-space: nowrap; }
+  #words:empty, #symbols { display: none; }
+  #words div { padding: .125rem .75rem; cursor: pointer; }
+  #words b { color: var(--keyword); }
+  #words i { display: inline-block; width: 1.5rem; font-style: normal; }
+  #words small { margin-left: .5rem; color: var(--muted); }
+  #words .name { color: var(--muted); } #words .block { color: var(--number); }
+  #words :is([aria-selected=true], :hover) { background: var(--border); }
+
   #inputs { resize: vertical; }
   #inputs + .bar { border-top: 1px solid var(--border); }
   #status { flex: 1 1 6rem; }
+  /* A line that slides while Python loads or runs, after a moment: most programs end before it. */
+  #result { position: relative; }
+  #result:has(.waiting)::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; pointer-events: none;
+                                  background: linear-gradient(var(--keyword) 0 0) -43% 0 / 30% 100% no-repeat; animation: slide 1.2s .3s ease-in-out infinite; }
+  @keyframes slide { to { background-position-x: 143%; } }
+  @media (prefers-reduced-motion: reduce) { #result:has(.waiting)::before { animation: none; } }
   #shared { flex: 1; text-align: right; }
   #run { border-color: var(--text); background: var(--text); color: var(--bg); }
   #run:hover:enabled { background: light-dark(#3b424d, #ccc); }
@@ -36,8 +54,38 @@
   #output { flex: 1; min-height: 12rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 
   @media (pointer: coarse) { textarea, pre { font-size: 1rem; } } /* below 16px, iPhones zoom in on the field */
-  @media (max-width: 55.99rem) { main > section + section { border-top: 1px solid var(--border); } header p { order: 1; width: 100%; }
-                                 #output { max-height: 60vh; } }
+  @media (pointer: coarse) {
+    #keys { display: none; }
+    section:has(#code:focus) #keys { display: flex; flex: none; position: relative; height: 3rem; border-top: 1px solid var(--border); background: var(--bar); }
+    #code { padding-bottom: 4rem; } /* room to scroll the last line above the suggestions */
+    #words, #symbols { display: flex; overflow: auto hidden; }
+    #words { position: absolute; left: 0; right: 0; top: auto; bottom: 100%; height: 2.75rem; border-width: 1px 0 0; border-radius: 0;
+             background: var(--bar); font-size: 1rem; }
+    #words div { flex: none; display: flex; align-items: center; padding: 0 1rem; border-right: 1px solid var(--border); }
+    #symbols button { flex: 1 0 auto; min-width: 2.75rem; padding: 0; border: 0; font: 1.25rem ui-monospace, monospace; }
+  }
+  @media (max-width: 55.99rem) {
+    header p { order: 1; width: 100%; }
+    /* "contents": the bar of the Exécuter button must stick to the window, not to its section. */
+    main { display: block; }
+    main > section { display: contents; }
+    /* The rest of the window: the program, its inputs and the Exécuter button are visible together. */
+    .editor { height: max(14rem, 100dvh - 20.75rem); border-bottom: 1px solid var(--border); }
+    #inputs { display: block; width: 100%; height: 7.5rem; padding-block: .5rem; }
+    #result { padding-block: .25rem; }
+    #output { max-height: 60vh; }
+  }
+  @media (max-width: 55.99rem) and (min-height: 20rem) {
+    html { scroll-padding-bottom: 9.75rem; } /* the caret must not hide behind the bars */
+    #result { position: sticky; bottom: var(--keyboard, 0px); z-index: 1; }
+    section:has(#code:focus) #keys { position: sticky; bottom: calc(var(--keyboard, 0px) + 3.25rem + 1px); }
+  }
+  /* A phone on its side, with its keyboard: only a few lines are left, so the suggestions cover the symbols. */
+  @media (pointer: coarse) and (max-height: 19.99rem) {
+    html { scroll-padding-bottom: 3.5rem; }
+    section:has(#code:focus) #keys { position: sticky; bottom: var(--keyboard, 0px); }
+    #words { bottom: 0; height: 100%; }
+  }
   @media (min-width: 56rem) {
     body { height: 100dvh; min-height: 36rem; }
     main { min-height: 0; grid-template: minmax(0, 1fr) / 3fr 2fr; }
@@ -57,7 +105,8 @@
   <p>Écrivez votre algorithme comme au lycée, puis exécutez-le.</p>
   <nav>
     <a href="docs.html" target="_blank">Documentation</a>
-    <a href="https://github.com/RayenMnif/algo">GitHub</a>
+    <a href="docs.html?exercices" target="_blank">Exercices</a>
+    <a class="github" href="https://github.com/RayenMnif/algo">GitHub</a>
     <button id="theme" class="icon" aria-label="Thème sombre" title="Changer de thème">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
@@ -80,8 +129,13 @@
       <pre id="lines" aria-hidden="true"></pre>
       <div class="text">
         <pre id="colors" aria-hidden="true"></pre>
-        <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" aria-description="Échap puis Tab pour sortir de l'éditeur"></textarea>
+        <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off"
+                  aria-autocomplete="list" aria-controls="words" aria-description="Échap puis Tab pour sortir de l'éditeur"></textarea>
       </div>
+    </div>
+    <div id="keys">
+      <div id="words" role="listbox" aria-label="Suggestions"></div>
+      <div id="symbols" role="group" aria-label="Symboles"></div>
     </div>
   </section>
   <section>
@@ -90,9 +144,9 @@
 12
 9
 15</textarea>
-    <div class="bar">
+    <div class="bar" id="result">
       <h2 id="output-title">Résultat</h2>
-      <span id="status" role="status">Chargement de Python…</span>
+      <span id="status" class="waiting" role="status">Chargement de Python…</span>
       <button id="stop" disabled>Arrêter</button>
       <button id="run" disabled>Exécuter</button>
     </div>
@@ -100,16 +154,34 @@
   </section>
 </main>
 <script type="module">
-  import { highlight } from "./common.js";
+  import { complete, highlight } from "./common.js";
 
-  const [run, stop, share, shared, clear, status, code, lines, colors, inputs, output] =
-    ["run", "stop", "share", "shared", "clear", "status", "code", "lines", "colors", "inputs", "output"].map((id) => document.getElementById(id));
+  const [run, stop, share, shared, clear, status, code, lines, colors, words, symbols, inputs, output] =
+    ["run", "stop", "share", "shared", "clear", "status", "code", "lines", "colors", "words", "symbols", "inputs", "output"].map((id) => document.getElementById(id));
   let worker, pending = "", refocus = false;
 
+  // Only the lines that changed are coloured again: a long program must not slow the keyboard down.
+  let painted = [];
   function paint() {
-    const text = code.value;
-    colors.replaceChildren(...highlight(text));
-    lines.textContent = text.split("\n").map((_, i) => i + 1).join("\n");
+    const next = code.value.split("\n"), old = painted;
+    let start = 0, end = 0;
+    while (start < Math.min(old.length, next.length) && old[start] === next[start]) start++;
+    while (end < Math.min(old.length, next.length) - start && old.at(-1 - end) === next.at(-1 - end)) end++;
+    const added = next.slice(start, next.length - end).map((text) => {
+      const line = document.createElement("div");
+      line.append(...highlight(text), "\n");
+      return line;
+    });
+    for (let i = old.length - end - 1; i >= start; i--) colors.children[i].remove();
+    const following = colors.children[start] ?? null;
+    for (const line of added) colors.insertBefore(line, following);
+    if (old.length !== next.length) lines.textContent = next.map((_, i) => i + 1).join("\n");
+    painted = next;
+    followScroll();
+  }
+  function followScroll() {
+    colors.style.translate = `${-code.scrollLeft}px ${-code.scrollTop}px`;
+    lines.style.translate = `0 ${-code.scrollTop}px`;
   }
   code.oninput = (event) => {
     if (event.inputType === "insertLineBreak") {
@@ -117,28 +189,237 @@
       const spaces = code.value.slice(0, code.selectionStart).split("\n").at(-2).match(/^[ \t]*/)[0];
       if (spaces) replace(code.selectionStart, code.selectionStart, spaces);
     }
+    if (event.data === ")") queueMicrotask(passBracket); // Chrome refuses an execCommand inside another one
+    if (event.inputType === "historyUndo") code.selectionStart = code.selectionEnd; // otherwise the next letter erases the word
     paint();
+    checkStops();
+    // not after a paste or an undo, and a deletion only updates an open list
+    const typed = /^insert(Composition)?Text$/.test(event.inputType) || event.inputType.startsWith("delete") && words.firstChild;
+    suggest(typed ? complete(code.value, code.selectionEnd) : null);
   };
   code.onscroll = () => {
-    colors.style.translate = `${-code.scrollLeft}px ${-code.scrollTop}px`;
-    lines.style.translate = `0 ${-code.scrollTop}px`;
+    followScroll();
+    const word = anchor.getBoundingClientRect(), box = code.getBoundingClientRect();
+    if (word.bottom < box.top || word.top > box.bottom) suggest(null);
+    placeWords();
   };
 
   // Uses execCommand because assigning code.value would erase the undo history (Ctrl+Z).
   function replace(start, end, text) {
     code.setSelectionRange(start, end);
     document.execCommand(text ? "insertText" : "delete", false, text);
+    suggest(null);
+  }
+
+  // --- completion ---
+  const ICONS = { call: "ƒ", name: "x", type: "T", keyword: "≡", block: "▤" };
+  const touch = matchMedia("(pointer: coarse)");
+  let found = null, caret = 0;
+  const anchor = document.createElement("span"); // marks the start of the word in the coloured copy
+  anchor.textContent = "​"; // no width, but an empty line needs it to have a height
+
+  function suggest(completion) {
+    found = completion;
+    caret = code.selectionEnd;
+    words.replaceChildren(...(found?.items ?? []).map((item, i) => {
+      const option = document.createElement("div"), icon = document.createElement("i"), detail = document.createElement("small");
+      Object.assign(option, { id: `word-${i}`, role: "option", onclick: () => accept(item) });
+      Object.assign(icon, { className: item.kind, textContent: ICONS[item.kind], ariaHidden: "true" });
+      detail.textContent = item.detail;
+      option.append(icon, ...[...item.label].map((letter, at) => {
+        if (!item.marks.includes(at)) return letter;
+        const mark = document.createElement("b");
+        mark.textContent = letter;
+        return mark;
+      }), detail);
+      return option;
+    }));
+    choose(touch.matches ? -1 : found?.chosen); // on a phone, a suggestion is tapped and Enter is always a new line
+    if (!words.firstChild) return;
+    words.scrollTop = words.scrollLeft = 0;
+    dropAnchor(found.start);
+    placeWords();
+  }
+
+  function dropAnchor(offset) {
+    anchor.remove();
+    const before = code.value.slice(0, offset).split("\n");
+    offset = before.at(-1).length;
+    const texts = document.createTreeWalker(colors.children[before.length - 1], NodeFilter.SHOW_TEXT);
+    let text = texts.nextNode();
+    while (text && offset > text.length) { offset -= text.length; text = texts.nextNode(); }
+    const place = document.createRange();
+    place.setStart(text, offset);
+    place.insertNode(anchor);
+  }
+
+  function choose(index) {
+    [...words.children].forEach((option, i) => { option.ariaSelected = i === index; });
+    if (words.children[index]) code.setAttribute("aria-activedescendant", `word-${index}`);
+    else code.removeAttribute("aria-activedescendant");
+  }
+
+  function accept({ insert }) {
+    const { start } = found, text = code.value;
+    const spaces = text.slice(0, start).split("\n").at(-1).match(/^[ \t]*/)[0];
+    if (text[caret] === "(") insert = insert.replace(/\(.*/s, "");
+    const parts = insert.replaceAll("\n", `\n${spaces}`).split(/\{(.*?)\}/); // the odd ones are to fill in
+    replace(start, caret, parts.join(""));
+    if (parts.length === 1) return;
+    let at = start;
+    const added = parts.map((part) => ({ from: start, length: part.length, after: code.value.slice((at += part.length) - part.length) }));
+    stops = [...added.filter((_, i) => i % 2), ...stops];
+    code.setSelectionRange(start, start);
+    nextStop();
+  }
+
+  // The parts still to fill in. Each one is found again by the text after its start, which typing before it does not change.
+  let stops = [];
+  const place = (stop) => code.value.length - stop.after.length;
+  function checkStops() {
+    stops = stops.filter((stop) => stop.from <= code.selectionStart && code.selectionEnd < place(stop) && code.value.endsWith(stop.after));
+  }
+
+  /** false when there is nothing left to fill in */
+  function nextStop() {
+    checkStops();
+    const stop = stops.shift();
+    if (stop) code.setSelectionRange(place(stop), place(stop) + stop.length);
+    return !!stop;
+  }
+
+  /** a typed ")" takes the place of the one that a suggestion added */
+  function passBracket() {
+    const { value, selectionEnd: end } = code;
+    checkStops();
+    if (value[end] === ")" && stops.some((stop) => place(stop) === end + 1)) replace(end, end + 1, "");
+  }
+
+  /** under the word, or above it at the bottom of the window */
+  function placeWords() {
+    if (!words.firstChild) return;
+    const { left, top, bottom } = anchor.getBoundingClientRect();
+    if (touch.matches) { // the row covers the last line of the program
+      const hidden = bottom - words.getBoundingClientRect().top, before = code.scrollTop;
+      if (hidden > 0) {
+        code.scrollTop += hidden;
+        scrollBy(0, hidden - (code.scrollTop - before));
+      }
+      return;
+    }
+    words.style.setProperty("--room", "16rem");
+    const below = innerHeight - bottom, above = words.offsetHeight > below && top > below;
+    words.style.setProperty("--room", `${above ? top : below}px`);
+    words.style.setProperty("--left", `${Math.max(0, Math.min(left, innerWidth - words.offsetWidth))}px`);
+    words.style.setProperty("--top", `${above ? top - words.offsetHeight : bottom}px`);
+  }
+
+  /** true when the key was for the list */
+  function useWords(key) {
+    const chosen = [...words.children].findIndex((option) => option.ariaSelected === "true"), count = words.children.length;
+    if (!count) return false;
+    if (["Enter", "Tab"].includes(key) && chosen >= 0) accept(found.items[chosen]);
+    else if (key === "ArrowDown" || key === "ArrowUp") {
+      const next = key === "ArrowDown" ? (chosen + 1) % count : (Math.max(chosen, 0) + count - 1) % count;
+      choose(next);
+      words.children[next].scrollIntoView({ block: "nearest" });
+    } else return false;
+    return true;
+  }
+
+  document.onselectionchange = () => {
+    if (code.selectionEnd !== caret) suggest(null);
+    checkStops();
+  };
+  code.onblur = () => suggest(null);
+  // The program keeps the focus, and a phone its keyboard: otherwise the page moves under the finger and the click is lost.
+  document.onmousedown = (event) => { if (event.target.closest("button, #keys")) event.preventDefault(); };
+
+  // The symbols that are hard to find on the keyboard of a phone.
+  for (const symbol of ["←", "⇥", "⇤", "(", ")", "[", "]", ":", '"', "=", "≠", "≤", "≥", "∈", "@"]) {
+    const button = document.createElement("button");
+    button.textContent = symbol;
+    button.ariaLabel = { "⇥": "Décaler à droite", "⇤": "Décaler à gauche" }[symbol] ?? symbol;
+    button.onclick = () => {
+      if (symbol === "⇤") indent(true);
+      else if (symbol === "⇥") nextStop() || indent(false);
+      else replace(code.selectionStart, code.selectionEnd, symbol);
+    };
+    symbols.append(button);
+  }
+
+  // Safari on iPhone puts its keyboard over the page: what sticks to the bottom must move up.
+  visualViewport.onresize = visualViewport.onscroll = () => {
+    const { height, offsetTop, scale } = visualViewport;
+    const hidden = scale === 1 ? Math.max(0, document.documentElement.clientHeight - height - offsetTop) : 0;
+    document.documentElement.style.setProperty("--keyboard", `${hidden}px`);
+  };
+
+  /** the start and the end of the selected lines */
+  function selectedLines() {
+    const { value, selectionStart: start, selectionEnd: end } = code;
+    // When the selection ends at the very start of a line, that line is left out.
+    return [value.slice(0, start).lastIndexOf("\n") + 1, (value + "\n").indexOf("\n", end > start && value[end - 1] === "\n" ? end - 1 : end)];
   }
 
   // Tab adds 4 spaces, Shift+Tab (back) removes up to 4. A selection of several lines moves as a block.
   function indent(back) {
     const { value, selectionStart: start, selectionEnd: end } = code;
     if (!back && !value.slice(start, end).includes("\n")) return replace(start, end, "    ");
-    const first = value.slice(0, start).lastIndexOf("\n") + 1;
-    // When the selection ends at the very start of a line, that line is left out.
-    const last = (value + "\n").indexOf("\n", end > start && value[end - 1] === "\n" ? end - 1 : end);
-    const old = value.slice(first, last);
+    const [first, last] = selectedLines(), old = value.slice(first, last);
     const text = back ? old.replace(/^(\t| {1,4})/gm, "") : old.replace(/^(?=.)/gm, "    ");
+    if (text === old) return;
+    replace(first, last, text);
+    if (start === end) code.selectionStart = code.selectionEnd = Math.max(first, start + text.length - old.length);
+    else code.setSelectionRange(first, first + text.length);
+  }
+
+  // The shortcuts of VS Code. Without a selection, Ctrl+X and Ctrl+C take the line, and Ctrl+V puts it above the current one.
+  let copiedLine = null;
+  code.oncut = code.oncopy = (event) => {
+    copiedLine = null;
+    if (code.selectionStart !== code.selectionEnd || !code.value) return;
+    event.preventDefault();
+    const [first, last] = selectedLines(), isLast = last === code.value.length;
+    copiedLine = code.value.slice(first, last) + "\n";
+    event.clipboardData.setData("text/plain", copiedLine);
+    if (event.type === "cut") replace(isLast ? Math.max(0, first - 1) : first, isLast ? last : last + 1, "");
+  };
+  code.onpaste = (event) => {
+    const { selectionStart: start, selectionEnd: end } = code;
+    if (start !== end || event.clipboardData.getData("text/plain").replaceAll("\r", "") !== copiedLine) return;
+    event.preventDefault();
+    const [first] = selectedLines();
+    replace(first, first, copiedLine);
+    code.setSelectionRange(start + copiedLine.length, start + copiedLine.length);
+  };
+
+  /** Alt+arrows: moves the selected lines, or copies them with Shift */
+  function moveLines(down, copy) {
+    const { value, selectionStart: start, selectionEnd: end } = code, [first, last] = selectedLines(), block = value.slice(first, last);
+    let shift = 0;
+    if (copy) {
+      replace(last, last, `\n${block}`);
+      if (down) shift = block.length + 1;
+    } else if (down) {
+      if (last === value.length) return;
+      const next = value.slice(last + 1).split("\n")[0];
+      replace(first, last + 1 + next.length, `${next}\n${block}`);
+      shift = next.length + 1;
+    } else {
+      if (!first) return;
+      const previous = value.slice(0, first - 1).split("\n").at(-1);
+      shift = -previous.length - 1;
+      replace(first + shift, last, `${block}\n${previous}`);
+    }
+    code.setSelectionRange(start + shift, end + shift);
+  }
+
+  /** Ctrl+/ */
+  function toggleComment() {
+    const { value, selectionStart: start, selectionEnd: end } = code, [first, last] = selectedLines(), old = value.slice(first, last);
+    const all = old.split("\n").every((line) => /^\s*(#|$)/.test(line)) && old.trim();
+    const text = all ? old.replace(/^([ \t]*)# ?/gm, "$1") : old.replace(/^([ \t]*)(?=\S)/gm, "$1# ");
     if (text === old) return;
     replace(first, last, text);
     if (start === end) code.selectionStart = code.selectionEnd = Math.max(first, start + text.length - old.length);
@@ -148,10 +429,27 @@
   // True just after Escape: the next Tab then moves to the next field, for people who only use the keyboard.
   let tabLeaves = false;
   code.onkeydown = (event) => {
-    if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-    if (event.key === "Tab" && !tabLeaves) {
+    if (event.ctrlKey && event.code === "Space") {
       event.preventDefault();
-      indent(event.shiftKey);
+      return suggest(complete(code.value, code.selectionEnd, true));
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key === "/") { // with Shift on a French keyboard
+      event.preventDefault();
+      return toggleComment();
+    }
+    if (event.altKey && !event.ctrlKey && ["ArrowUp", "ArrowDown"].includes(event.key)) {
+      event.preventDefault();
+      return moveLines(event.key === "ArrowDown", event.shiftKey);
+    }
+    if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (!event.shiftKey && useWords(event.key)) event.preventDefault();
+    else if (event.key === "Tab" && !tabLeaves) {
+      event.preventDefault();
+      if (event.shiftKey || !nextStop()) indent(event.shiftKey);
+    }
+    if (event.key === "Escape") {
+      suggest(null);
+      stops = [];
     }
     if (event.key !== "Shift") tabLeaves = event.key === "Escape";
   };
@@ -176,6 +474,7 @@
   function setState(text, { canRun = false, canStop = false } = {}) {
     refocus ||= document.activeElement === stop;
     status.textContent = text;
+    status.classList.toggle("waiting", text.endsWith("…"));
     run.disabled = !canRun;
     stop.disabled = !canStop;
     // Hiding a button drops the keyboard focus, so it moves to the visible one if the user is still there.
