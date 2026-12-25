@@ -47,8 +47,8 @@ def executer(code, entrees):
     finally: sys.stdout.flush()
 `;
 
-async function download(url) {
-  const response = await fetch(url);
+async function download(url, options) {
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`${url} : ${response.status}`);
   return response.arrayBuffer();
 }
@@ -58,7 +58,7 @@ async function start() {
     loadPyodide(),
     // loadPyodide() waits forever when this file fails, so it is also fetched here to see the failure.
     download("https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.wasm"),
-    ...FILES.map((file) => download(new URL(`../src/algo/${file}`, import.meta.url))),
+    ...FILES.map((file) => download(new URL(`../src/algo/${file}`, import.meta.url), { cache: "no-cache" })), // never old and new files together
   ]);
   pyodide.FS.mkdirTree("/src/algo");
   FILES.forEach((file, i) => pyodide.FS.writeFile(`/src/algo/${file}`, new Uint8Array(sources[i])));

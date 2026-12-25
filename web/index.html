@@ -154,7 +154,9 @@
   </section>
 </main>
 <script type="module">
-  import { complete, highlight } from "./common.js";
+  // Browsers keep these files 10 minutes: just after an update, an old one with the new page would stop everything.
+  await Promise.all(["common.js", "worker.js"].map((file) => fetch(file, { cache: "no-cache" }).catch(() => {})));
+  const { complete, highlight } = await import("./common.js");
 
   const [run, stop, share, shared, clear, status, code, lines, colors, words, symbols, inputs, output] =
     ["run", "stop", "share", "shared", "clear", "status", "code", "lines", "colors", "words", "symbols", "inputs", "output"].map((id) => document.getElementById(id));
